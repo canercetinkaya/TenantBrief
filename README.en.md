@@ -36,13 +36,24 @@
 
 ## Quick Start
 
+### 0. One-Command Zero-Friction Setup (No `git` or `PowerShell 7` Pre-Install Required)
+
+On a fresh Windows 10/11 machine (from default Windows PowerShell 5.1 or PowerShell 7), run one command — you can inspect [`setup.ps1`](setup.ps1) before running:
+
+```powershell
+irm https://raw.githubusercontent.com/canercetinkaya/TenantBrief/master/setup.ps1 | iex
+```
+
+This single command automatically:
+1. Installs **PowerShell 7 (`pwsh`)** via `winget` if missing,
+2. Downloads and installs `TenantBrief` directly into `Documents\PowerShell\Modules\TenantBrief` **without requiring `git`** (so all cmdlets work from any directory),
+3. Launches a clean isolated PowerShell 7 session to run `Install-TenantBriefPrerequisites -CleanGraphConflicts` — updating `ZeroTrustAssessment (v3.1+)`, aligning the pinned `Microsoft.Graph.Authentication` version, and installing `ExchangeOnlineManagement`, `ScubaGear + OPA`, `ORCA`, and `Maester`.
+
+> **Note (`Microsoft.Graph.Authentication` assembly collision):** If an older `ZeroTrustAssessment` (`2.1.x`) or multiple `Microsoft.Graph.Authentication` versions were previously installed on your machine, open a **fresh PowerShell 7 window** after setup. Starting with `v2.1.2`, `Initialize-TenantBriefApp` and `Connect-TenantBrief -UseAppAuth` pre-import the exact pinned Graph version first, and Stage 1 automatically self-heals in an isolated `pwsh` subprocess if an AppDomain conflict is already present.
+
 ### 1. Interactive Quick Run (Zero Tenant App Registration)
 
 ```powershell
-git clone https://github.com/canercetinkaya/TenantBrief.git
-cd TenantBrief
-Import-Module .\TenantBrief.psd1 -Force
-
 # Read-only prerequisite & auth plan check
 Test-TenantBriefPrerequisites
 Test-TenantBriefPrerequisites -AuthPlan

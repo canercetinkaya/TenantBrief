@@ -19,6 +19,27 @@ Describe 'S2.2 - Test-TenantBriefPrerequisites (Read-Only Preflight) & Report Co
             $row.Status | Should -BeIn @('Ready', 'Missing', 'NotConnected', 'Warning')
             $row.Name | Should -Not -BeNullOrEmpty
         }
+        ($res | Where-Object { $_.Category -eq 'Runtime' -and $_.Name -eq 'PowerShell' }).Count | Should -Be 1
+    }
+
+    It 'exports Install-TenantBriefPrerequisites with comment-based help and performs zero mutations under -WhatIf' {
+        $cmds = (Get-Module TenantBrief).ExportedFunctions.Keys
+        $cmds | Should -Contain 'Install-TenantBriefPrerequisites'
+
+        $help = Get-Help Install-TenantBriefPrerequisites -ErrorAction SilentlyContinue
+        $help.Synopsis | Should -Not -BeNullOrEmpty
+
+        InModuleScope TenantBrief {
+            Mock Install-Module { throw 'Install-Module must not run under -WhatIf' }
+            Mock Save-Module { throw 'Save-Module must not run under -WhatIf' }
+            Mock Remove-Item { throw 'Remove-Item must not run under -WhatIf' }
+
+            $plan = @(Install-TenantBriefPrerequisites -CoreOnly -CleanGraphConflicts -WhatIf)
+            $plan.Count | Should -BeGreaterOrEqual 1
+            Should -Invoke Install-Module -Times 0 -Exactly
+            Should -Invoke Save-Module -Times 0 -Exactly
+            Should -Invoke Remove-Item -Times 0 -Exactly
+        }
     }
 
     It 'embeds Prerequisites summary into the assessment report JSON' {

@@ -2,6 +2,14 @@
 
 All notable changes to **TenantBrief** are documented in this file.
 
+## [2.1.2] - 2026-12-04
+
+### Prerequisites, Bootstrap & Graph Assembly Conflict Self-Healing
+- **One-Command Prerequisite Bootstrapper (`Install-TenantBriefPrerequisites`):** Added explicit opt-in cmdlet (`SupportsShouldProcess` / `-WhatIf`, `-CoreOnly`, `-CleanGraphConflicts`) that installs or updates `ZeroTrustAssessment` (`>= 3.1.0`), aligns the exact `Microsoft.Graph.Authentication` version pinned by `ZeroTrustAssessment`, installs `ExchangeOnlineManagement`, and (by default) installs `ScubaGear` + `OPA`, `ORCA`, `Maester`, `powershell-yaml`, `MicrosoftTeams`, and `Microsoft.Online.SharePoint.PowerShell`.
+- **Pinned Graph Pre-Import (`Private/Import/Resolve-TenantBriefGraphModule.ps1`):** `Initialize-TenantBriefApp` and `Connect-TenantBrief -UseAppAuth` now pre-import the exact `Microsoft.Graph.Authentication` version required by `ZeroTrustAssessment` before calling `Connect-MgGraph`, preventing `Could not load file or assembly 'Microsoft.Graph.Authentication ... Assembly with same name is already loaded` collisions on machines with multiple Graph versions.
+- **Stage 1 Isolated `pwsh` Self-Healing (`Invoke-TenantBriefAssessment`):** If an active PowerShell session already has a conflicting `Microsoft.Graph.Authentication` assembly locked in its AppDomain during `-UseAppAuth` runs, Stage 1 automatically executes `ZeroTrustAssessment` in an isolated `pwsh -NoProfile` child process using the App-Only certificate; interactive sessions receive a clear actionable fix message.
+- **Enhanced Preflight Diagnostics (`Test-TenantBriefPrerequisites`):** Now reports PowerShell runtime version (`Runtime`), `ExchangeOnlineManagement`, outdated `ZeroTrustAssessment (< 3.0.0)`, and `Microsoft.Graph.Authentication` pinned-version alignment / loaded-session conflicts.
+
 ## [2.1.1] - 2026-11-23
 
 ### Visual, UX & Editorial Polish

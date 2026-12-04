@@ -129,3 +129,25 @@ jobs:
           if ($failures.Count -gt 0) {
             throw ("Blocking Quality Metrics gate failed: " + ($failures -join '; '))
           }
+
+  clean-room-bootstrap:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Verify Clean-Room Preflight & Bootstrapper (-WhatIf)
+        shell: pwsh
+        run: |
+          Import-Module './TenantBrief.psd1' -Force
+          $pre = @(Test-TenantBriefPrerequisites)
+          $pre | Format-Table Category, Name, Status, InstalledVersion, Details -AutoSize
+          if (-not ($pre | Where-Object { $_.Category -eq 'Runtime' -and $_.Name -eq 'PowerShell' })) {
+            throw 'Missing PowerShell Runtime row in Test-TenantBriefPrerequisites.'
+          }
+          $plan = @(Install-TenantBriefPrerequisites -CoreOnly -CleanGraphConflicts -WhatIf)
+          $plan | Format-Table Component, Action, Status, Details -AutoSize
+          if ($plan.Count -lt 1) {
+            throw 'Install-TenantBriefPrerequisites -WhatIf returned empty plan.'
+          }
+          $tmpMod = Join-Path $env:RUNNER_TEMP 'tb-setup-test'
+          ./setup.ps1 -InstallPath $tmpMod -SkipPrerequisites -WhatIf

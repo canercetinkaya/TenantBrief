@@ -111,6 +111,7 @@
         Write-Host "[TenantBrief] -Resume: Stage 1 atlandi, mevcut tarama kullaniliyor -> $($resumeSource.FullName)" -ForegroundColor Yellow
     }
 
+    $ztUseIsolatedSubprocess = $false
     if (-not $InputReportJson) {
         $mgCheck = Get-MgContext -ErrorAction SilentlyContinue
         if (-not $mgCheck) {
@@ -122,6 +123,19 @@
         Set-StrictMode -Off
         try {
             Import-Module ZeroTrustAssessment -Global -ErrorAction Stop 2>$null 3>$null | Out-Null
+        } catch {
+            $importErr = $_.Exception.Message
+            if ($importErr -match 'Assembly with same name is already loaded|Could not load file or assembly.*Microsoft\.Graph\.Authentication') {
+                if ($script:TenantBriefAppAuth -and $script:TenantBriefAppAuth.AppId -and $script:TenantBriefAppAuth.CertificateThumbprint) {
+                    Write-Warning "[TenantBrief] Detected Microsoft.Graph.Authentication assembly conflict in current session ($importErr). Switching Stage 1 ZeroTrustAssessment to an isolated pwsh subprocess using your App-Only certificate."
+                    $ztUseIsolatedSubprocess = $true
+                } else {
+                    $pinDiag = Get-TenantBriefPinnedGraphVersion
+                    throw "Microsoft.Graph.Authentication assembly version conflict: current PowerShell session loaded v$($pinDiag.LoadedGraphVersion), but installed ZeroTrustAssessment v$($pinDiag.ZtaVersion) requires v$($pinDiag.RequiredGraphVersion). Fix: run 'Install-TenantBriefPrerequisites -CleanGraphConflicts', open a FRESH PowerShell 7 window, and re-run Connect-TenantBrief."
+                }
+            } else {
+                throw
+            }
         } finally {
             Set-StrictMode -Version Latest
         }
@@ -200,7 +214,7 @@
     }
 
     $ztProgressDict = $null
-    if (-not $InputReportJson) {
+    if (-not $InputReportJson -and -not $ztUseIsolatedSubprocess) {
         try {
             $ztProgressDict = & (Get-Module ZeroTrustAssessment) {
                 if ($script:__ZtSession -and $script:__ZtSession.ProgressState) { $script:__ZtSession.ProgressState.Value } else { $null }
@@ -216,12 +230,40 @@
 
     $sourceJsonPath = $InputReportJson
     if (-not $sourceJsonPath) {
-        & $addLog "[Stage 1/5] Starting read-only ZeroTrustAssessment (using active session in main runspace)..."
-        Set-StrictMode -Off
-        try {
-            Invoke-ZtAssessment -Path $rawOut -DisableTelemetry -NoBrowser 6>$null 3>$null
-        } finally {
-            Set-StrictMode -Version Latest
+        if ($ztUseIsolatedSubprocess) {
+            & $addLog "[Stage 1/5] Starting read-only ZeroTrustAssessment in isolated pwsh subprocess (App-Only cert; bypassing Graph assembly conflict)..."
+            $pinSub = Get-TenantBriefPinnedGraphVersion
+            $subScript = Join-Path $OutputPath '.tb-zt-stage1.ps1'
+            $reqGraphVerEsc = $pinSub.RequiredGraphVersion -replace "'", "''"
+            $tenantEsc = ([string]$script:TenantBriefAppAuth.TenantId) -replace "'", "''"
+            $appIdEsc  = ([string]$script:TenantBriefAppAuth.AppId) -replace "'", "''"
+            $thumbEsc  = ([string]$script:TenantBriefAppAuth.CertificateThumbprint) -replace "'", "''"
+            $rawOutEsc = $rawOut -replace "'", "''"
+            @"
+`$ErrorActionPreference = 'Stop'
+if ('$reqGraphVerEsc') {
+    Import-Module -Name 'Microsoft.Graph.Authentication' -RequiredVersion '$reqGraphVerEsc' -Global -ErrorAction SilentlyContinue | Out-Null
+}
+Import-Module ZeroTrustAssessment -Global -ErrorAction Stop | Out-Null
+`$cert = Get-Item -Path 'Cert:\CurrentUser\My\$thumbEsc' -ErrorAction SilentlyContinue
+if (-not `$cert) { `$cert = Get-Item -Path 'Cert:\LocalMachine\My\$thumbEsc' -ErrorAction Stop }
+Connect-ZtAssessment -TenantId '$tenantEsc' -ClientId '$appIdEsc' -Certificate `$cert -Service @('Graph', 'ExchangeOnline') -ErrorAction Stop | Out-Null
+Invoke-ZtAssessment -Path '$rawOutEsc' -DisableTelemetry -NoBrowser
+"@ | Set-Content -LiteralPath $subScript -Encoding UTF8
+            try {
+                $pwshExe = if (Get-Command pwsh -ErrorAction SilentlyContinue) { 'pwsh' } else { (Get-Process -Id $PID).Path }
+                & $pwshExe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $subScript 6>$null 3>$null
+            } finally {
+                Remove-Item -LiteralPath $subScript -Force -ErrorAction SilentlyContinue
+            }
+        } else {
+            & $addLog "[Stage 1/5] Starting read-only ZeroTrustAssessment (using active session in main runspace)..."
+            Set-StrictMode -Off
+            try {
+                Invoke-ZtAssessment -Path $rawOut -DisableTelemetry -NoBrowser 6>$null 3>$null
+            } finally {
+                Set-StrictMode -Version Latest
+            }
         }
         $sourceJsonPath = Join-Path $rawOut 'zt-export\ZeroTrustAssessmentReport.json'
         if (-not (Test-Path $sourceJsonPath)) {

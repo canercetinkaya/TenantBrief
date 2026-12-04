@@ -88,6 +88,10 @@ function Connect-TenantBrief {
         }
         Set-StrictMode -Off
         try {
+            $pinInfo = Import-TenantBriefPinnedGraphModule
+            if ($pinInfo.HasOutdatedZta) {
+                Write-Warning "[TenantBrief] Outdated ZeroTrustAssessment v$($pinInfo.ZtaVersion) detected (pins legacy Microsoft.Graph.Authentication v$($pinInfo.RequiredGraphVersion)). Run 'Install-TenantBriefPrerequisites' to update to v3.1.0+."
+            }
             Connect-MgGraph -ClientId $resolvedAppId -TenantId $resolvedTenant -CertificateThumbprint $resolvedThumb -NoWelcome -ErrorAction Stop | Out-Null
             if (Get-Module -ListAvailable -Name 'ExchangeOnlineManagement') {
                 try {

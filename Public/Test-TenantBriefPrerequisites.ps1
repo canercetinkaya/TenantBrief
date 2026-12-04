@@ -54,14 +54,26 @@ function Test-TenantBriefPrerequisites {
 
     $results = New-Object System.Collections.Generic.List[object]
 
+    $psVer = $PSVersionTable.PSVersion
+    $psStatus = if ($psVer.Major -ge 7 -and $psVer.Minor -ge 4) { 'Ready' } elseif ($psVer.Major -ge 7) { 'Warning' } else { 'Missing' }
+    $results.Add([PSCustomObject]@{
+        Category         = 'Runtime'
+        Name             = 'PowerShell'
+        Status           = $psStatus
+        InstalledVersion = $psVer.ToString()
+        Details          = if ($psStatus -eq 'Ready') { 'PowerShell 7.4+ detected' } elseif ($psStatus -eq 'Warning') { 'PowerShell 7.0-7.3 detected (7.4+ / 7.6+ recommended for live runs)' } else { 'Windows PowerShell 5.1 detected; PowerShell 7+ required for live runs' }
+        Remedy           = if ($psStatus -eq 'Ready') { '' } else { 'winget install --id Microsoft.PowerShell -e --source winget' }
+    })
+
     $moduleSpecs = @(
-        @{ Name = 'ZeroTrustAssessment'; Required = $true;  InstallCmd = 'Install-Module ZeroTrustAssessment -Scope CurrentUser' },
-        @{ Name = 'ScubaGear';           Required = $false; InstallCmd = 'Install-Module ScubaGear -Scope CurrentUser' },
-        @{ Name = 'ORCA';                Required = $false; InstallCmd = 'Install-Module ORCA -Scope CurrentUser' },
-        @{ Name = 'Maester';             Required = $false; InstallCmd = 'Install-Module Maester -Scope CurrentUser' },
-        @{ Name = 'powershell-yaml';     Required = $false; InstallCmd = 'Install-Module powershell-yaml -Scope CurrentUser' },
-        @{ Name = 'MicrosoftTeams';      Required = $false; InstallCmd = 'Install-Module MicrosoftTeams -Scope CurrentUser' },
-        @{ Name = 'Microsoft.Online.SharePoint.PowerShell'; Required = $false; InstallCmd = 'Save-Module Microsoft.Online.SharePoint.PowerShell -Path "$HOME\Documents\WindowsPowerShell\Modules"' }
+        @{ Name = 'ZeroTrustAssessment'; Required = $true;  MinVersion = '3.0.0'; InstallCmd = 'Install-TenantBriefPrerequisites' },
+        @{ Name = 'ExchangeOnlineManagement'; Required = $false; MinVersion = ''; InstallCmd = 'Install-TenantBriefPrerequisites' },
+        @{ Name = 'ScubaGear';           Required = $false; MinVersion = ''; InstallCmd = 'Install-TenantBriefPrerequisites' },
+        @{ Name = 'ORCA';                Required = $false; MinVersion = ''; InstallCmd = 'Install-TenantBriefPrerequisites' },
+        @{ Name = 'Maester';             Required = $false; MinVersion = ''; InstallCmd = 'Install-TenantBriefPrerequisites' },
+        @{ Name = 'powershell-yaml';     Required = $false; MinVersion = ''; InstallCmd = 'Install-TenantBriefPrerequisites' },
+        @{ Name = 'MicrosoftTeams';      Required = $false; MinVersion = ''; InstallCmd = 'Install-TenantBriefPrerequisites' },
+        @{ Name = 'Microsoft.Online.SharePoint.PowerShell'; Required = $false; MinVersion = ''; InstallCmd = 'Install-TenantBriefPrerequisites' }
     )
 
     $allModNames = @($moduleSpecs | ForEach-Object { $_.Name })
@@ -76,14 +88,52 @@ function Test-TenantBriefPrerequisites {
     foreach ($spec in $moduleSpecs) {
         $key = $spec.Name.ToLowerInvariant()
         $found = if ($installedByName.ContainsKey($key)) { $installedByName[$key] } else { $null }
-        $status = if ($found) { 'Ready' } elseif ($spec.Required) { 'Missing' } else { 'Warning' }
+        $isOutdated = ($found -and $spec.MinVersion -and ($found.Version -lt [version]$spec.MinVersion))
+        $status = if ($found -and -not $isOutdated) { 'Ready' } elseif ($isOutdated) { 'Warning' } elseif ($spec.Required) { 'Missing' } else { 'Warning' }
+        $details = if ($found -and -not $isOutdated) {
+            'Installed'
+        } elseif ($isOutdated) {
+            "Outdated v$($found.Version) (recommended >= v$($spec.MinVersion); older versions pin legacy Microsoft.Graph.Authentication)"
+        } elseif ($spec.Required) {
+            'Required module not found'
+        } else {
+            'Optional engine/module not installed'
+        }
         $results.Add([PSCustomObject]@{
             Category         = 'Module'
             Name             = $spec.Name
             Status           = $status
             InstalledVersion = if ($found) { [string]$found.Version } else { '' }
-            Details          = if ($found) { 'Installed' } elseif ($spec.Required) { 'Required module not found' } else { 'Optional engine/module not installed' }
-            Remedy           = if ($found) { '' } else { $spec.InstallCmd }
+            Details          = $details
+            Remedy           = if ($found -and -not $isOutdated) { '' } else { $spec.InstallCmd }
+        })
+    }
+
+    $pinInfo = Get-TenantBriefPinnedGraphVersion
+    if (-not [string]::IsNullOrWhiteSpace($pinInfo.RequiredGraphVersion)) {
+        $graphStatus = 'Ready'
+        $graphDetails = "Aligned with ZeroTrustAssessment v$($pinInfo.ZtaVersion) (pins v$($pinInfo.RequiredGraphVersion))"
+        $graphRemedy = ''
+        if ($pinInfo.HasLoadedConflict) {
+            $graphStatus = 'Warning'
+            $graphDetails = "Assembly conflict in current session: loaded v$($pinInfo.LoadedGraphVersion), but ZeroTrustAssessment v$($pinInfo.ZtaVersion) requires v$($pinInfo.RequiredGraphVersion)"
+            $graphRemedy = 'Install-TenantBriefPrerequisites -CleanGraphConflicts (then open a fresh PowerShell 7 window)'
+        } elseif ($pinInfo.InstalledGraphVersions -notcontains $pinInfo.RequiredGraphVersion) {
+            $graphStatus = 'Warning'
+            $graphDetails = "Pinned v$($pinInfo.RequiredGraphVersion) not installed (found: $($pinInfo.InstalledGraphVersions -join ', '))"
+            $graphRemedy = 'Install-TenantBriefPrerequisites'
+        } elseif ($pinInfo.HasMultipleGraphCopies) {
+            $graphStatus = 'Warning'
+            $graphDetails = "Multiple versions installed ($($pinInfo.InstalledGraphVersions -join ', ')); ZeroTrustAssessment pins v$($pinInfo.RequiredGraphVersion)"
+            $graphRemedy = 'Install-TenantBriefPrerequisites -CleanGraphConflicts'
+        }
+        $results.Add([PSCustomObject]@{
+            Category         = 'Module'
+            Name             = 'Microsoft.Graph.Authentication'
+            Status           = $graphStatus
+            InstalledVersion = if ($pinInfo.LoadedGraphVersion) { $pinInfo.LoadedGraphVersion } elseif ($pinInfo.InstalledGraphVersions.Count -gt 0) { $pinInfo.InstalledGraphVersions[0] } else { '' }
+            Details          = $graphDetails
+            Remedy           = $graphRemedy
         })
     }
 

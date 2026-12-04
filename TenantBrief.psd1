@@ -1,6 +1,6 @@
 ﻿@{
     RootModule        = 'TenantBrief.psm1'
-    ModuleVersion     = '2.1.1'
+    ModuleVersion     = '2.1.2'
     GUID              = 'b7e4c1a2-9d3f-4e8a-9b1c-5f2a8d4e6c10'
     Author            = 'Caner Çetinkaya'
     CompanyName       = 'canercetinkaya.com'
@@ -20,7 +20,8 @@
         'Import-TenantBriefPowerPlatformAgents',
         'Compare-TenantBriefReports',
         'Export-TenantBriefExecutiveSummary',
-        'Test-TenantBriefPrerequisites'
+        'Test-TenantBriefPrerequisites',
+        'Install-TenantBriefPrerequisites'
     )
     CmdletsToExport   = @()
     VariablesToExport = @()
@@ -30,7 +31,7 @@
             Tags         = @('TenantBrief', 'ZeroTrust', 'Security', 'Microsoft365', 'Azure', 'EntraID', 'ScubaGear', 'Maester', 'EIDSCA', 'ORCA', 'CIS-M365', 'EntraFalcon', 'LicenseROI', 'Copilot')
             LicenseUri   = 'https://github.com/canercetinkaya/TenantBrief/blob/main/LICENSE'
             ProjectUri   = 'https://github.com/canercetinkaya/TenantBrief'
-            ReleaseNotes = 'v2.1.1: Unslop visual/UX polish (Ink Dark/Light offline theme toggle, live progress screen, SVG CSS-variable harmonization, A4 print contrast, / and Esc search shortcuts), 30 highest-priority human-edited Turkish translations in data/tr-translation-cache.json, and refreshed v2.1.1 demo/ HTML reports.'
+            ReleaseNotes = 'v2.1.2: Added Install-TenantBriefPrerequisites one-command bootstrapper, pinned Microsoft.Graph.Authentication pre-import in Initialize-TenantBriefApp and Connect-TenantBrief -UseAppAuth, isolated child pwsh self-healing for Stage 1 Graph assembly conflicts, and outdated ZeroTrustAssessment / Graph alignment checks in Test-TenantBriefPrerequisites.'
         }
     }
 }

@@ -38,15 +38,28 @@
 
 ## Hızlı Başlangıç
 
-### 1. Sıfır Pencere, Tam %100 Otomasyon (Önerilen — Sertifika Tabanlı)
+### 0. Tek Komutla Sıfırdan Kurulum (`git` ve `PowerShell 7` Gerektirmez)
 
-Tek seferlik kurulum yerel dışa aktarılamaz X.509 sertifikası, salt okunur Entra ID uygulama kaydı (37 salt okunur Graph izni + `Exchange.ManageAsApp` + `Global Reader`) oluşturur. Sonraki her tarama **0 pencereyle** tamamlanır:
+Temiz bir Windows 10/11 makinede (standart Windows PowerShell 5.1 veya PowerShell 7'den) tek satırla kurulumu başlatabilirsiniz — [`setup.ps1`](setup.ps1) dosyasını çalıştırmadan önce inceleyebilirsiniz:
 
 ```powershell
-git clone https://github.com/canercetinkaya/TenantBrief.git
-cd TenantBrief
-Import-Module .\TenantBrief.psd1 -Force
+irm https://raw.githubusercontent.com/canercetinkaya/TenantBrief/master/setup.ps1 | iex
+```
 
+Bu tek komut sırasıyla:
+1. **PowerShell 7 (`pwsh`)** yoksa `winget` ile kurar,
+2. **Git gerektirmeden** `TenantBrief` modülünü doğrudan `Documents\PowerShell\Modules\TenantBrief` altına kurar (artık her klasörden doğrudan çalışır),
+3. İzole bir PowerShell 7 oturumunda `Install-TenantBriefPrerequisites -CleanGraphConflicts` çalıştırarak `ZeroTrustAssessment (v3.1+)`, sabitlenen `Microsoft.Graph.Authentication`, `ExchangeOnlineManagement`, `ScubaGear + OPA`, `ORCA` ve `Maester` modüllerini çakışmasız hizalar.
+
+> **Alternatif (Git ile manuel klonlama):** Kendi klasörünüzden çalıştırmak isterseniz `git clone https://github.com/canercetinkaya/TenantBrief.git ; cd TenantBrief ; .\setup.ps1` veya `Import-Module .\TenantBrief.psd1 -Force ; Install-TenantBriefPrerequisites -CleanGraphConflicts` komutlarını kullanabilirsiniz.
+>
+> **Not (`Microsoft.Graph.Authentication` derleme çakışması):** Makinenizde daha önce eski `ZeroTrustAssessment` (`2.1.x`) veya birden fazla `Microsoft.Graph.Authentication` sürümü yüklüyse kurulum sonrasında **yeni bir PowerShell 7 penceresi** açın. `v2.1.2` itibarıyla `Initialize-TenantBriefApp` ve `Connect-TenantBrief -UseAppAuth` doğru sabitlenen Graph sürümünü otomatik önce yükler; mevcut oturumda çakışma varsa Aşama 1'i izole bir `pwsh` alt sürecinde otomatik kurtarır.
+
+### 1. Sıfır Pencere, Tam %100 Otomasyon (Önerilen — Sertifika Tabanlı)
+
+Yeni bir **PowerShell 7 (`pwsh`)** penceresinde tek seferlik kurulum yerel dışa aktarılamaz X.509 sertifikası, salt okunur Entra ID uygulama kaydı (37 salt okunur Graph izni + `Exchange.ManageAsApp` + `Global Reader`) oluşturur. Sonraki her tarama **0 pencereyle** tamamlanır:
+
+```powershell
 # Tek seferlik kurulum (yalnızca 1 kez yönetici onayı ister)
 Initialize-TenantBriefApp
 
@@ -124,7 +137,7 @@ flowchart TB
 
 ## Ön Koşullar ve Modül Güvenliği
 
-TenantBrief **varsayılan olarak yerel PowerShell modüllerinizi asla kurmaz, güncellemez veya silmez.** Otomatik modül kurulumu yalnızca `-AutoFixDependencies` anahtarını açıkça verdiğinizde çalışır.
+TenantBrief **varsayılan olarak yerel PowerShell modüllerinizi asla kurmaz, güncellemez veya silmez.** Otomatik modül kurulumu ve sürüm hizalama yalnızca açıkça `Install-TenantBriefPrerequisites` çalıştırdığınızda veya `Connect-TenantBrief -AutoFixDependencies` anahtarını verdiğinizde devreye girer (`-WhatIf` destekli).
 
 | Bileşen | Kullanım Amacı | Varsayılan (Salt Okunur) | `-AutoFixDependencies` ile |
 | --- | --- | --- | --- |

@@ -50,6 +50,7 @@ function Initialize-TenantBriefApp {
             return $null
         }
         if ($PSCmdlet.ShouldProcess("$($existing.AppDisplayName) ($($existing.AppId))", 'Remove Entra ID App Registration, local certificate, and profile')) {
+            $null = Import-TenantBriefPinnedGraphModule
             $mg = Get-MgContext -ErrorAction SilentlyContinue
             if (-not $mg) {
                 Connect-MgGraph -Scopes 'Application.ReadWrite.All' -NoWelcome | Out-Null
@@ -88,6 +89,7 @@ function Initialize-TenantBriefApp {
     }
 
     Write-Information -MessageData '[TenantBrief] Connecting once with admin setup scopes to provision read-only App Registration...' -InformationAction Continue
+    $null = Import-TenantBriefPinnedGraphModule
     $connectArgs = @{ Scopes = $setupScopes; NoWelcome = $true }
     if (-not [string]::IsNullOrWhiteSpace($TenantId)) { $connectArgs['TenantId'] = $TenantId }
     Connect-MgGraph @connectArgs | Out-Null
