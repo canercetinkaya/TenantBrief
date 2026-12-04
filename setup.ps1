@@ -149,36 +149,67 @@ Test-TenantBriefPrerequisites | Format-Table Category, Name, Status, InstalledVe
 
 # [4/5 & 5/5] Optionally connect & run full assessment right away in the same isolated PowerShell 7 session
 $isInteractive = [Environment]::UserInteractive -and -not $env:CI -and -not $WhatIfPreference
+$appCfgPath = Join-Path $HOME '.tenantbrief\app-auth.json'
+$hasAppAuth = Test-Path -LiteralPath $appCfgPath
+$targetTenantLabel = 'Henuz secilmedi (oturum acarken secilecek)'
+if ($hasAppAuth) {
+    try {
+        $cfg = Get-Content -LiteralPath $appCfgPath -Raw | ConvertFrom-Json
+        $tName = if ($cfg.PSObject.Properties['TenantDomain'] -and $cfg.TenantDomain) { $cfg.TenantDomain } elseif ($cfg.PSObject.Properties['TenantId'] -and $cfg.TenantId) { $cfg.TenantId } else { 'Bilinmiyor' }
+        $tId = if ($cfg.PSObject.Properties['TenantId'] -and $cfg.TenantId) { $cfg.TenantId } else { '' }
+        $targetTenantLabel = if ($tId -and $tName -ne $tId) { "$tName ($tId) [Kayitli App Auth]" } else { "$tName [Kayitli App Auth]" }
+    } catch {
+        $targetTenantLabel = 'Kayitli App Auth profili okunamadi'
+    }
+}
+
 $shouldRunNow = $false
 if (-not $InstallOnly -and $pwshPath) {
     if ($RunAssessment) {
         $shouldRunNow = $true
     } elseif ($isInteractive) {
         Write-Information -MessageData '' -InformationAction Continue
-        $answer = Read-Host 'Tum on gereksinimler hazir. Simdi tam kiraci degerlendirmesini (Full Assessment) baslatmak ister misiniz? [E/h]'
-        if ([string]::IsNullOrWhiteSpace($answer) -or $answer -match '^(e|evet|y|yes)$') {
+        Write-Information -MessageData "Hedef kiraci (Target Tenant): $targetTenantLabel" -InformationAction Continue
+        $answer = Read-Host 'Tum on gereksinimler hazir. Simdi tam kiraci degerlendirmesini (Full Assessment) baslatmak ister misiniz? [e/H]'
+        if ($answer -match '^(e|evet|y|yes)$') {
             $shouldRunNow = $true
         }
     }
 }
 
-if ($shouldRunNow -and $PSCmdlet.ShouldProcess('Microsoft 365 Tenant', 'Connect and run full TenantBrief assessment')) {
-    Write-Information -MessageData '[4/5] Connecting to Microsoft 365 tenant (zero-popup App Auth)...' -InformationAction Continue
+if ($shouldRunNow -and $PSCmdlet.ShouldProcess($targetTenantLabel, 'Connect and run full TenantBrief assessment')) {
+    $useAppAuth = $hasAppAuth
+    $approveAppRegistration = $false
+    if (-not $hasAppAuth) {
+        if ($isInteractive) {
+            Write-Information -MessageData '' -InformationAction Continue
+            Write-Information -MessageData '[Uyari] Degerlendirme salt okunurdur; ancak ilk App Auth kurulumu (Initialize-TenantBriefApp) hedef Entra ID kiracisinda yeni bir uygulama kaydi olusturur ve salt okunur izinler tanimlar.' -InformationAction Continue
+            $appAnswer = Read-Host 'Hedef kiracida Entra ID uygulama kaydi olusturup izin tanimlamak ister misiniz? [e/H] (Enter = Hayir, degisiklik yapmadan tarayiciyla salt okunur baglan)'
+            if ($appAnswer -match '^(e|evet|y|yes)$') {
+                $approveAppRegistration = $true
+                $useAppAuth = $true
+            }
+        }
+    }
+
+    Write-Information -MessageData "[4/5] Connecting to Microsoft 365 tenant ($targetTenantLabel)..." -InformationAction Continue
     Write-Information -MessageData '[5/5] Running full assessment (-Framework All)...' -InformationAction Continue
     $escapedOut = $OutputPath -replace "'", "''"
+    $connectBlock = if ($approveAppRegistration) {
+        "Initialize-TenantBriefApp`nConnect-TenantBrief -UseAppAuth"
+    } elseif ($useAppAuth) {
+        'Connect-TenantBrief -UseAppAuth'
+    } else {
+        'Connect-TenantBrief'
+    }
     $runCmd = @"
 Import-Module '$escapedPsd1' -Force
-`$appCfg = Join-Path `$HOME '.tenantbrief\app-auth.json'
-if (-not (Test-Path -LiteralPath `$appCfg)) {
-    Write-Information -MessageData '[TenantBrief] First-time setup: creating read-only Entra ID App Auth (1 admin consent)...' -InformationAction Continue
-    Initialize-TenantBriefApp
-}
-Connect-TenantBrief -UseAppAuth
+$connectBlock
 Invoke-TenantBriefAssessment -OutputPath '$escapedOut' -Language '$Language' -Framework All
 "@
     & $pwshPath -NoProfile -ExecutionPolicy Bypass -Command $runCmd
 } else {
     Write-Information -MessageData '' -InformationAction Continue
     Write-Information -MessageData '[TenantBrief Setup] Kurulum tamamlandi! Istediginiz zaman tek komutla taramayi baslatabilirsiniz:' -InformationAction Continue
-    Write-Information -MessageData "  pwsh -Command `"Connect-TenantBrief -UseAppAuth; Invoke-TenantBriefAssessment -OutputPath '$OutputPath' -Language $Language -Framework All`"" -InformationAction Continue
+    Write-Information -MessageData "  pwsh -Command `"Connect-TenantBrief; Invoke-TenantBriefAssessment -OutputPath '$OutputPath' -Language $Language -Framework All`"" -InformationAction Continue
 }
