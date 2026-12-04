@@ -36,20 +36,22 @@
 
 ## Quick Start
 
-### 0. One-Command Zero-Friction Setup (No `git` or `PowerShell 7` Pre-Install Required)
+### 0. One-Command Setup & Full Assessment (No `git` or `PowerShell 7` Required)
 
-On a fresh Windows 10/11 machine (from default Windows PowerShell 5.1 or PowerShell 7), run one command — you can inspect [`setup.ps1`](setup.ps1) before running:
+On a fresh Windows 10/11 machine (from default Windows PowerShell 5.1 or PowerShell 7), run one command to install everything and launch a full tenant assessment — you can inspect [`setup.ps1`](setup.ps1) before running:
 
 ```powershell
 irm https://raw.githubusercontent.com/canercetinkaya/TenantBrief/master/setup.ps1 | iex
 ```
 
-This single command automatically:
+This single command guides you through 5 automated steps:
 1. Installs **PowerShell 7 (`pwsh`)** via `winget` if missing,
-2. Downloads and installs `TenantBrief` directly into `Documents\PowerShell\Modules\TenantBrief` **without requiring `git`** (so all cmdlets work from any directory),
-3. Launches a clean isolated PowerShell 7 session to run `Install-TenantBriefPrerequisites -CleanGraphConflicts` — updating `ZeroTrustAssessment (v3.1+)`, aligning the pinned `Microsoft.Graph.Authentication` version, and installing `ExchangeOnlineManagement`, `ScubaGear + OPA`, `ORCA`, and `Maester`.
+2. Installs/updates `TenantBrief` directly into `Documents\PowerShell\Modules\TenantBrief` **without requiring `git`**,
+3. Runs an isolated PowerShell 7 session to install/align all prerequisites (`ZeroTrustAssessment`, pinned `Microsoft.Graph.Authentication`, `ExchangeOnlineManagement`, `ScubaGear + OPA`, `ORCA`, `Maester`, `Teams`, `SPO`) and verifies each step,
+4. With your confirmation, configures one-time App Auth (`Initialize-TenantBriefApp`) if not already present and connects via `Connect-TenantBrief -UseAppAuth`,
+5. Runs a **Full Assessment** (`Invoke-TenantBriefAssessment -Framework All`) and generates the HTML/JSON reports.
 
-> **Note (`Microsoft.Graph.Authentication` assembly collision):** If an older `ZeroTrustAssessment` (`2.1.x`) or multiple `Microsoft.Graph.Authentication` versions were previously installed on your machine, open a **fresh PowerShell 7 window** after setup. Starting with `v2.1.2`, `Initialize-TenantBriefApp` and `Connect-TenantBrief -UseAppAuth` pre-import the exact pinned Graph version first, and Stage 1 automatically self-heals in an isolated `pwsh` subprocess if an AppDomain conflict is already present.
+> Install only without running an assessment: `.\setup.ps1 -InstallOnly` · Run immediately without prompts: `.\setup.ps1 -RunAssessment -Language en`
 
 ### 1. Interactive Quick Run (Zero Tenant App Registration)
 

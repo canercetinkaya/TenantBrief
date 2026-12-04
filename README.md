@@ -38,22 +38,22 @@
 
 ## Hızlı Başlangıç
 
-### 0. Tek Komutla Sıfırdan Kurulum (`git` ve `PowerShell 7` Gerektirmez)
+### 0. Tek Komutla Kurulum ve Tam Değerlendirme (`git` ve `PowerShell 7` Gerektirmez)
 
-Temiz bir Windows 10/11 makinede (standart Windows PowerShell 5.1 veya PowerShell 7'den) tek satırla kurulumu başlatabilirsiniz — [`setup.ps1`](setup.ps1) dosyasını çalıştırmadan önce inceleyebilirsiniz:
+Temiz bir Windows 10/11 makinede (standart Windows PowerShell 5.1 veya PowerShell 7'den) tek satırla tüm kurulumu ve tam kiracı değerlendirmesini başlatabilirsiniz — [`setup.ps1`](setup.ps1) dosyasını çalıştırmadan önce inceleyebilirsiniz:
 
 ```powershell
 irm https://raw.githubusercontent.com/canercetinkaya/TenantBrief/master/setup.ps1 | iex
 ```
 
-Bu tek komut sırasıyla:
-1. **PowerShell 7 (`pwsh`)** yoksa `winget` ile kurar,
-2. **Git gerektirmeden** `TenantBrief` modülünü doğrudan `Documents\PowerShell\Modules\TenantBrief` altına kurar (artık her klasörden doğrudan çalışır),
-3. İzole bir PowerShell 7 oturumunda `Install-TenantBriefPrerequisites -CleanGraphConflicts` çalıştırarak `ZeroTrustAssessment (v3.1+)`, sabitlenen `Microsoft.Graph.Authentication`, `ExchangeOnlineManagement`, `ScubaGear + OPA`, `ORCA` ve `Maester` modüllerini çakışmasız hizalar.
+Bu tek komut 5 adımı sırasıyla ve otomatik yürütür:
+1. **PowerShell 7 (`pwsh`)** yoksa `winget` ile otomatik kurar,
+2. **Git gerektirmeden** `TenantBrief` modülünü doğrudan `Documents\PowerShell\Modules\TenantBrief` altına kurar/günceller,
+3. İzole bir PowerShell 7 oturumunda tüm ön gereksinimleri (`ZeroTrustAssessment`, `Microsoft.Graph.Authentication`, `ExchangeOnlineManagement`, `ScubaGear + OPA`, `ORCA`, `Maester`, `Teams`, `SPO`) çakışmasız kurar ve adım adım doğrular,
+4. Onayınızla birlikte kayıtlı App Auth profili yoksa tek seferlik `Initialize-TenantBriefApp` kurulumunu yapar ve `Connect-TenantBrief -UseAppAuth` ile bağlanır,
+5. **Full Assessment** (`Invoke-TenantBriefAssessment -Framework All`) çalıştırarak HTML/JSON raporlarını üretir.
 
-> **Alternatif (Git ile manuel klonlama):** Kendi klasörünüzden çalıştırmak isterseniz `git clone https://github.com/canercetinkaya/TenantBrief.git ; cd TenantBrief ; .\setup.ps1` veya `Import-Module .\TenantBrief.psd1 -Force ; Install-TenantBriefPrerequisites -CleanGraphConflicts` komutlarını kullanabilirsiniz.
->
-> **Not (`Microsoft.Graph.Authentication` derleme çakışması):** Makinenizde daha önce eski `ZeroTrustAssessment` (`2.1.x`) veya birden fazla `Microsoft.Graph.Authentication` sürümü yüklüyse kurulum sonrasında **yeni bir PowerShell 7 penceresi** açın. `v2.1.2` itibarıyla `Initialize-TenantBriefApp` ve `Connect-TenantBrief -UseAppAuth` doğru sabitlenen Graph sürümünü otomatik önce yükler; mevcut oturumda çakışma varsa Aşama 1'i izole bir `pwsh` alt sürecinde otomatik kurtarır.
+> Yalnızca kurulum yapmak isterseniz: `.\setup.ps1 -InstallOnly` · Hiç soru sormadan doğrudan tam tarama başlatmak isterseniz: `.\setup.ps1 -RunAssessment`
 
 ### 1. Sıfır Pencere, Tam %100 Otomasyon (Önerilen — Sertifika Tabanlı)
 
