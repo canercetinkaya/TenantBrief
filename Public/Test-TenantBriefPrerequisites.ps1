@@ -68,9 +68,9 @@ function Test-TenantBriefPrerequisites {
     $moduleSpecs = @(
         @{ Name = 'ZeroTrustAssessment'; Required = $true;  MinVersion = '3.0.0'; InstallCmd = 'Install-TenantBriefPrerequisites' },
         @{ Name = 'ExchangeOnlineManagement'; Required = $false; MinVersion = ''; InstallCmd = 'Install-TenantBriefPrerequisites' },
-        @{ Name = 'ScubaGear';           Required = $false; MinVersion = ''; InstallCmd = 'Install-TenantBriefPrerequisites' },
+        @{ Name = 'ScubaGear';           Required = $false; MinVersion = '2.0.0'; InstallCmd = 'Install-TenantBriefPrerequisites' },
         @{ Name = 'ORCA';                Required = $false; MinVersion = ''; InstallCmd = 'Install-TenantBriefPrerequisites' },
-        @{ Name = 'Maester';             Required = $false; MinVersion = ''; InstallCmd = 'Install-TenantBriefPrerequisites' },
+        @{ Name = 'Maester';             Required = $false; MinVersion = '3.0.0'; InstallCmd = 'Install-TenantBriefPrerequisites' },
         @{ Name = 'powershell-yaml';     Required = $false; MinVersion = ''; InstallCmd = 'Install-TenantBriefPrerequisites' },
         @{ Name = 'MicrosoftTeams';      Required = $false; MinVersion = ''; InstallCmd = 'Install-TenantBriefPrerequisites' },
         @{ Name = 'Microsoft.Online.SharePoint.PowerShell'; Required = $false; MinVersion = ''; InstallCmd = 'Install-TenantBriefPrerequisites' }
@@ -82,6 +82,22 @@ function Test-TenantBriefPrerequisites {
         $key = $m.Name.ToLowerInvariant()
         if (-not $installedByName.ContainsKey($key) -or $m.Version -gt $installedByName[$key].Version) {
             $installedByName[$key] = $m
+        }
+    }
+
+    # Fallback: PS 7 PSModulePath does not include user Documents\WindowsPowerShell\Modules where SPO is saved
+    $spoKey = 'microsoft.online.sharepoint.powershell'
+    if (-not $installedByName.ContainsKey($spoKey)) {
+        $docsDir = [Environment]::GetFolderPath('MyDocuments')
+        $winPsSpoDir = if ($docsDir) { Join-Path $docsDir 'WindowsPowerShell\Modules\Microsoft.Online.SharePoint.PowerShell' } else { Join-Path $HOME 'Documents\WindowsPowerShell\Modules\Microsoft.Online.SharePoint.PowerShell' }
+        if (Test-Path -LiteralPath $winPsSpoDir) {
+            $spoVerDir = Get-ChildItem -LiteralPath $winPsSpoDir -Directory -ErrorAction SilentlyContinue |
+                Where-Object { $_.Name -match '^\d+\.\d+' } |
+                Sort-Object { [version]$_.Name } -Descending |
+                Select-Object -First 1
+            if ($spoVerDir) {
+                $installedByName[$spoKey] = [PSCustomObject]@{ Name = 'Microsoft.Online.SharePoint.PowerShell'; Version = [version]$spoVerDir.Name }
+            }
         }
     }
 

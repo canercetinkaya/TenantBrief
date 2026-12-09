@@ -101,9 +101,9 @@ function Install-TenantBriefPrerequisites {
         }
     }
 
-    # 1. Core: ZeroTrustAssessment (>= 3.1.0) & ExchangeOnlineManagement
+    # 1. Core: ZeroTrustAssessment (>= 3.1.0) & ExchangeOnlineManagement (>= 3.11.0)
     & $installOrUpdate 'ZeroTrustAssessment' '3.1.0' ''
-    & $installOrUpdate 'ExchangeOnlineManagement' '3.5.0' ''
+    & $installOrUpdate 'ExchangeOnlineManagement' '3.11.0' ''
 
     # 2. Align Microsoft.Graph.Authentication with the exact version pinned by ZeroTrustAssessment
     $pinInfo = Get-TenantBriefPinnedGraphVersion
@@ -132,8 +132,16 @@ function Install-TenantBriefPrerequisites {
 
     # 3. Full 5-stage optional engines (unless -CoreOnly)
     if (-not $CoreOnly) {
-        foreach ($mod in @('ScubaGear', 'ORCA', 'Maester', 'powershell-yaml', 'MicrosoftTeams', 'Microsoft.Graph.Beta.Teams')) {
-            & $installOrUpdate $mod '' ''
+        $engineSpecs = @(
+            @{ Name = 'ScubaGear';                Min = '2.0.0' },
+            @{ Name = 'ORCA';                     Min = '2.8.1' },
+            @{ Name = 'Maester';                  Min = '3.0.0' },
+            @{ Name = 'powershell-yaml';          Min = '' },
+            @{ Name = 'MicrosoftTeams';           Min = '8.1.0' },
+            @{ Name = 'Microsoft.Graph.Beta.Teams'; Min = '' }
+        )
+        foreach ($es in $engineSpecs) {
+            & $installOrUpdate $es.Name $es.Min ''
         }
 
         # SharePoint Online module in WindowsPowerShell\Modules for PS7/WinPS5 compatibility
