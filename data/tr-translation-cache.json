@@ -4331,5 +4331,1209 @@
     "Remediation": "",
     "Reviewed": false,
     "Source": "machine"
+  },
+  "ZeroTrust|25535": {
+    "Title": "VNET ile tümleşik iş yüklerinden giden ağ trafiği Azure Firewall üzerinden yönlendirilmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.EXO.1.1v2": {
+    "Title": "Harici etki alanlarına otomatik e-posta yönlendirme devre dışı bırakılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.EXO.2.2v3": {
+    "Title": "Her etki alanı için onaylı olmayan tüm göndericileri reddeden bir SPF politikası yayımlanmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.EXO.4.1v1": {
+    "Title": "Her ikinci düzey etki alanı için bir DMARC politikası yayımlanmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.EXO.4.2v1": {
+    "Title": "DMARC ileti reddetme seçeneği p=reject olarak ayarlanmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.EXO.4.3v1": {
+    "Title": "DMARC özet raporları için iletişim adresi kurumsal raporlama adresini (CISA için reports@dmarc.cyber.dhs.gov) içermelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.EXO.4.4v1": {
+    "Title": "DMARC özet ve hata raporları için kurumsal iletişim adresi eklenmesi önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.EXO.5.1v1": {
+    "Title": "SMTP AUTH devre dışı bırakılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.EXO.6.1v1": {
+    "Title": "Kişi klasörleri tüm etki alanlarıyla paylaşılmamalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.EXO.6.2v1": {
+    "Title": "Takvim ayrıntıları tüm etki alanlarıyla paylaşılmamalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.EXO.7.1v1": {
+    "Title": "Harici gönderici uyarıları etkinleştirilmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.POWERBI.1.1v1": {
+    "Title": "Kurumsal gereksinim olmadıkça Power BI \"Web'de Yayımla\" (Publish to Web) özelliği kapatılması önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.POWERBI.2.1v1": {
+    "Title": "Kurumsal gereksinim olmadıkça Power BI kiracısına misafir kullanıcı erişiminin kapatılması önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.POWERBI.3.1v1": {
+    "Title": "Kurumsal gereksinim olmadıkça \"Harici kullanıcıları kuruluşa davet et\" özelliğinin kapatılması önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.POWERBI.4.1v1": {
+    "Title": "API erişimine sahip hizmet sorumlularının belirli güvenlik gruplarıyla sınırlandırılması önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.POWERBI.4.2v1": {
+    "Title": "Hizmet sorumlularının profil oluşturma ve kullanma yetkisinin belirli güvenlik gruplarıyla sınırlandırılması önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.POWERBI.5.1v1": {
+    "Title": "Özel bir akış/anlık veri kümesi gereksinimi olmadıkça ResourceKey tabanlı kimlik doğrulamanın engellenmesi önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.POWERBI.6.1v1": {
+    "Title": "Power BI içinde Python ve R etkileşimlerinin devre dışı bırakılması önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.POWERBI.7.1v1": {
+    "Title": "Power BI için hassasiyet etiketlerinin etkinleştirilmesi ve kurumsal veri koruma politikalarına göre uygulanması önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.POWERPLATFORM.1.1v1": {
+    "Title": "Üretim ve sandbox Power Platform ortamları oluşturma yetkisi yalnızca yöneticilerle sınırlandırılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.POWERPLATFORM.1.2v1": {
+    "Title": "Deneme (trial) Power Platform ortamları oluşturma yetkisi yalnızca yöneticilerle sınırlandırılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.POWERPLATFORM.2.1v1": {
+    "Title": "Varsayılan Power Platform ortamında bağlayıcı erişimini kısıtlayan bir DLP politikası oluşturulmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.POWERPLATFORM.2.2v1": {
+    "Title": "Varsayılan dışındaki Power Platform ortamlarında en az bir DLP politikası bulunması önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.POWERPLATFORM.3.1v1": {
+    "Title": "Power Platform kiracı yalıtımı (tenant isolation) etkinleştirilmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.POWERPLATFORM.3.2v1": {
+    "Title": "Power Platform için gelen ve giden bağlantı izin listesi yapılandırılması önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.POWERPLATFORM.4.1v1": {
+    "Title": "Model temelli ve tuval (canvas) Power Apps uygulamaları için İçerik Güvenliği Politikası (CSP) zorunlu kılınmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.POWERPLATFORM.5.1v1": {
+    "Title": "Power Pages sitesi oluşturma yetkisinin yalnızca yöneticilerle sınırlandırılması önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.POWERPLATFORM.6.1v1": {
+    "Title": "Power Platform \"Herkesle paylaş\" (Share with everyone) özelliğinin kapatılması önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.SECURITYSUITE.1.3v1": {
+    "Title": "Kötü amaçlı yazılım içerdiği tespit edilen e-postalar karantinaya alınmalı veya silinmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.SECURITYSUITE.1.4v1": {
+    "Title": "SharePoint, OneDrive ve Microsoft Teams ileti eklerinin kötü amaçlı yazılımlara karşı taranması önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.SECURITYSUITE.2.2v1": {
+    "Title": "Kuruluşa ait etki alanları için alan adı taklit korumasının etkinleştirilmesi önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.SECURITYSUITE.2.3v1": {
+    "Title": "Kritik tedarikçi ve iş ortakları için alan adı taklit koruması eklenmesi önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.SECURITYSUITE.2.4v1": {
+    "Title": "EOP güvenlik ipuçlarına benzer kullanıcı uyarılarının gösterilmesi önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.SECURITYSUITE.3.1v1": {
+    "Title": "Kişisel verileri (PII), kredi kartı ve kimlik numaralarını koruyan bir DLP politikası yapılandırılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.SECURITYSUITE.3.2v1": {
+    "Title": "DLP politikasının Exchange, OneDrive, SharePoint, Microsoft Teams sohbet ve cihazlara uygulanması önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.SECURITYSUITE.3.3v1": {
+    "Title": "DLP politikası eyleminin hassas bilgilerin herkesle paylaşımını engelleyecek biçimde ayarlanması önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.SECURITYSUITE.3.4v1": {
+    "Title": "Kullanıcıları hassas verilerin doğru kullanımı konusunda bilgilendiren DLP bildirimlerinin etkinleştirilmesi önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.SECURITYSUITE.3.5v1": {
+    "Title": "DLP politikasının kısıtlı uygulamalardan ve istenmeyen Bluetooth uygulamalarından hassas veri erişimini engellemesi önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.SECURITYSUITE.4.1v1": {
+    "Title": "Şüpheli e-posta gönderimi, bağlayıcı etkinliği, yönlendirme, gecikme, kiracı kısıtlaması ve zararlı bağlantı tıklama uyarıları etkinleştirilmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.SECURITYSUITE.4.2v1": {
+    "Title": "Güvenlik uyarılarının izlenen bir adrese gönderilmesi veya bir SIEM sistemine aktarılması önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.SECURITYSUITE.5.1v1": {
+    "Title": "Birleşik denetim günlüğü (Unified Audit Logging) etkinleştirilmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.SECURITYSUITE.5.2v1": {
+    "Title": "Denetim günlükleri en az 3 ay aranabilir ve en az 12 ay geri alınabilir şekilde saklanmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.SECURITYSUITE.6.1v1": {
+    "Title": "İstenmeyen posta (spam) ve oltalama olarak tespit edilen e-postalar kullanıcı gelen kutusuna teslim edilmemelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.SECURITYSUITE.6.2v1": {
+    "Title": "Gelen istenmeyen posta önleme politikalarına izin verilen etki alanı eklenmemelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.SECURITYSUITE.7.1v1": {
+    "Title": "E-posta, Microsoft Teams iletileri ve Office belgelerindeki URL'ler için engelleme listesi karşılaştırmasının etkinleştirilmesi önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.SECURITYSUITE.7.2v1": {
+    "Title": "Doğrudan indirme bağlantılarının kötü amaçlı yazılımlara karşı taranması önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.SECURITYSUITE.7.3v1": {
+    "Title": "Kullanıcı bağlantı tıklama izlemesinin etkinleştirilmesi önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.SECURITYSUITE.8.1v1": {
+    "Title": "IP izin listeleri oluşturulmaması önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.SECURITYSUITE.8.2v1": {
+    "Title": "Güvenli gönderici listelerinin etkinleştirilmemesi önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.SHAREPOINT.1.1v1": {
+    "Title": "SharePoint harici paylaşımı yalnızca \"Mevcut misafirler\" veya \"Yalnızca kuruluşunuzdaki kişiler\" ile sınırlandırılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.SHAREPOINT.1.2v1": {
+    "Title": "OneDrive harici paylaşımı yalnızca \"Mevcut misafirler\" veya \"Yalnızca kuruluşunuzdaki kişiler\" ile sınırlandırılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.SHAREPOINT.1.3v1": {
+    "Title": "Harici paylaşım onaylı harici etki alanları ve/veya onaylı güvenlik gruplarındaki kullanıcılarla sınırlandırılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.SHAREPOINT.2.1v1": {
+    "Title": "Varsayılan dosya ve klasör paylaşım kapsamı \"Belirli kişiler\" olarak ayarlanmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.SHAREPOINT.2.2v1": {
+    "Title": "Varsayılan dosya ve klasör paylaşım izinleri yalnızca görüntüleme (view only) olarak ayarlanmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.SHAREPOINT.3.1v1": {
+    "Title": "\"Herkes\" (Anyone) bağlantılarının geçerlilik süresi 30 gün veya daha kısa olmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.SHAREPOINT.3.2v1": {
+    "Title": "Paylaşım bağlantıları için izin verilen dosya ve klasör yetkileri yalnızca görüntüleme olarak ayarlanmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.SHAREPOINT.3.3v2": {
+    "Title": "Doğrulama kodu kullanan harici kişiler için yeniden kimlik doğrulama süresi 30 gün veya daha kısa olmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.TEAMS.1.1v1": {
+    "Title": "Harici toplantı katılımcılarının paylaşılan masaüstü veya pencereler üzerinde denetim istemesine izin verilmemesi önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.TEAMS.1.3v1": {
+    "Title": "Anonim kullanıcıların ve telefonla katılanların toplantıya otomatik kabul edilmemesi önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.TEAMS.1.4v1": {
+    "Title": "Kurum içi kullanıcıların Microsoft Teams toplantılarına otomatik kabul edilmesi önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.TEAMS.1.5v1": {
+    "Title": "Telefonla katılan kullanıcıların lobiyi atlamasına izin verilmemesi önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.TEAMS.1.6v1": {
+    "Title": "Microsoft Teams toplantı kaydının varsayılan olarak kapatılması önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.TEAMS.1.7v2": {
+    "Title": "\"Etkinliği kaydet\" ayarının \"Her zaman kaydet\" olarak bırakılmaması önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.TEAMS.2.1v2": {
+    "Title": "Microsoft Teams harici erişimi yalnızca belirli etki alanları bazında etkinleştirilmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.TEAMS.2.2v2": {
+    "Title": "Yönetilmeyen harici kullanıcıların kurum içi kullanıcılarla iletişim başlatması engellenmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.TEAMS.2.3v2": {
+    "Title": "Kurum içi kullanıcıların yönetilmeyen harici kullanıcılarla iletişim başlatmasının kapatılması önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.TEAMS.4.1v1": {
+    "Title": "Microsoft Teams e-posta entegrasyonu devre dışı bırakılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.TEAMS.5.1v2": {
+    "Title": "Microsoft Teams üzerinde yalnızca kurum tarafından onaylı Microsoft uygulamalarının kurulumuna izin verilmesi önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.TEAMS.5.2v2": {
+    "Title": "Microsoft Teams üzerinde yalnızca kurum tarafından onaylı üçüncü parti uygulamaların kurulumuna izin verilmesi önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CISA SCuBA|SCUBA-MS.TEAMS.5.3v2": {
+    "Title": "Microsoft Teams üzerinde yalnızca kurum tarafından onaylı özel uygulamaların kurulumuna izin verilmesi önerilir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|ASD.ISM-1175": {
+    "Title": "Ayrıcalıklı kullanıcı hesaplarının (açıkça yetkilendirilenler hariç) internet, e-posta ve web hizmetlerine erişimi engellenmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|ASD.ISM-1403": {
+    "Title": "Kullanıcı hesapları en fazla beş başarısız oturum açma denemesinde kilitleme mekanizmasıyla korunmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|ASD.ISM-1488": {
+    "Title": "İnternet kaynaklı dosyalardaki Microsoft Office makroları engellenmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|ASD.ISM-1504": {
+    "Title": "İnsan kullanıcıların kurumsal çevrimiçi hizmetlere erişiminde çok faktörlü kimlik doğrulama (MFA) kullanılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|ASD.ISM-1648": {
+    "Title": "Sistem ve kaynaklara ayrıcalıklı erişim 45 günlük hareketsizlik sonrasında devre dışı bırakılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|ASD.ISM-1649": {
+    "Title": "Sistem ve kaynak yönetiminde tam zamanında (Just-in-Time) ayrıcalıklı yönetim kullanılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|ASD.ISM-1654": {
+    "Title": "Internet Explorer 11 devre dışı bırakılmalı veya kaldırılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|ASD.ISM-1667": {
+    "Title": "Microsoft Office uygulamalarının alt süreç (child process) oluşturması engellenmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|ASD.ISM-1668": {
+    "Title": "Microsoft Office uygulamalarının yürütülebilir içerik oluşturması engellenmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|ASD.ISM-1669": {
+    "Title": "Microsoft Office uygulamalarının diğer süreçlere kod enjekte etmesi engellenmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|ASD.ISM-1672": {
+    "Title": "Microsoft Office makro antivirüs taraması etkinleştirilmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|ASD.ISM-1673": {
+    "Title": "Microsoft Office makrolarının Win32 API çağrısı yapması engellenmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|ASD.ISM-1695": {
+    "Title": "İş istasyonu işletim sistemi güvenlik yamaları yayımlandıktan sonra bir ay içinde uygulanmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|ASD.ISM-1872": {
+    "Title": "Çevrimiçi hizmetlere erişen kullanıcılar için oltalamaya dayanıklı çok faktörlü kimlik doğrulama (MFA) kullanılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|DISA.V-267314": {
+    "Title": "Microsoft Intune hizmeti 15 dakikalık sürede üç ardışık hatalı oturum açma sınırını uygulamalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|DISA.V-267341": {
+    "Title": "Microsoft Intune hizmeti ayrıcalıklı ve standart hesaplar için çok faktörlü kimlik doğrulama (MFA) ile yapılandırılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|DISA.V-270208": {
+    "Title": "Microsoft Entra ID 15 dakikalık sürede üç ardışık hatalı oturum açma sınırını uygulamalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|DISA.V-270233": {
+    "Title": "Microsoft Entra ID çok faktörlü kimlik doğrulama (MFA) kullanacak biçimde yapılandırılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|DISA.V-270335": {
+    "Title": "Microsoft Entra ID üzerinde Privileged Identity Management (PIM) kullanılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|DISA.V-270475": {
+    "Title": "Microsoft Entra ID parola oluşturma/güncelleme sırasında yaygın veya sızdırılmış parola listesine karşı doğrulama yapmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|DISA.V-285327": {
+    "Title": "Microsoft Intune yönetilen cihaz silme (wipe) işlemleri için Çoklu Yönetici Onayı (MAA) zorunlu kılınmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|DISA.V-267334": {
+    "Title": "Microsoft Intune günlükleri depolama, analiz ve raporlama için en az yedi günde bir merkezi sunucuya aktarılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|DISA.V-270227": {
+    "Title": "Microsoft Entra ID günlükleri depolama, analiz ve raporlama için merkezi bir sunucuya (SIEM) aktarılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|DISA.V-273868": {
+    "Title": "Microsoft Intune denetim günlükleri depolama ve analiz için en az yedi günde bir dış sunucuya aktarılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|MT.1059": {
+    "Title": "Microsoft Defender for Identity sağlık sorunları giderilmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|MT.1060": {
+    "Title": "Yapılandırma sapması (Drift) klasörleri temel hat (baseline) ile eşleşmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|MT.1224": {
+    "Title": "Microsoft tarafından yönetilen Koşullu Erişim politikaları yalnızca raporlama kipinde bırakılmamalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|MT.1227": {
+    "Title": "Azure aboneliklerinin kiracıdan ayrılması ve kiracıya aktarılması engellenmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|MT.1243": {
+    "Title": "iOS uygulama koruma politikası cihaz tehdit düzeyine göre aksiyon almalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|MT.1249": {
+    "Title": "Android uygulama koruma politikası cihaz tehdit düzeyine göre aksiyon almalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|MT.1252": {
+    "Title": "Exchange Uygulamalar için RBAC ile kapsamlandırılmış uygulamalar Microsoft Entra ID'de kiracı genelinde eşdeğer veya daha geniş izin tutmamalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.1.3.2": {
+    "Title": "Yönetilmeyen cihazlar için boşta oturum zaman aşımı 3 saat veya daha kısa olarak ayarlanmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.1.3.9": {
+    "Title": "Paylaşılan Microsoft Bookings sayfaları yalnızca seçili kullanıcılarla sınırlandırılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.2.1.10": {
+    "Title": "Tüm Exchange Online etki alanları için DMARC kayıtları yayımlanmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.2.1.15": {
+    "Title": "Varsayılan politikada giden istenmeyen posta ileti sınırları tanımlanmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.2.1.8": {
+    "Title": "Tüm Exchange etki alanları için SPF kayıtları yayımlanmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.2.4.1": {
+    "Title": "Öncelikli hesap koruması (Priority account protection) etkinleştirilmeli ve yapılandırılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.3.2.1": {
+    "Title": "Microsoft Purview DLP politikaları etkinleştirilmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.3.2.2": {
+    "Title": "Microsoft Teams için DLP politikaları etkinleştirilmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.3.2.3": {
+    "Title": "Copilot kullanıcıları için DLP politikaları yayımlanmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.3.3.1": {
+    "Title": "Microsoft Purview Information Protection hassasiyet etiketi politikaları yayımlanmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.4.2": {
+    "Title": "Kişisel cihazların Intune kaydı varsayılan olarak engellenmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.1.3.4": {
+    "Title": "Kullanıcıların Azure portal, API veya PowerShell üzerinden Microsoft 365 grubu oluşturması kapatılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.1.4.1": {
+    "Title": "Cihazların Microsoft Entra ID'ye katılma yetkisi sınırlandırılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.1.4.2": {
+    "Title": "Kullanıcı başına azami cihaz sayısı sınırlandırılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.1.4.3": {
+    "Title": "Entra katılımı sırasında Global Administrator rolü yerel yönetici olarak eklenmemelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.1.4.4": {
+    "Title": "Entra katılımı sırasında yerel yönetici ataması sınırlandırılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.1.4.5": {
+    "Title": "Yerel Yönetici Parola Çözümü (Windows LAPS) etkinleştirilmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.1.5.3": {
+    "Title": "Uygulama kayıtları için parola (client secret) eklenmesi engellenmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.1.5.5": {
+    "Title": "Yeni uygulama parolaları sistem tarafından otomatik üretilmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.1.6.1": {
+    "Title": "İş birliği davetlerinin yalnızca izin verilen etki alanlarına gönderilmesi sağlanmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.1.6.3": {
+    "Title": "Misafir kullanıcı davet yetkisi sınırlandırılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.1.8.1": {
+    "Title": "Hibrit dağıtımlarda parola özeti eşitlemesi (Password Hash Sync) etkinleştirilmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.2.2.1": {
+    "Title": "Yönetici rollerindeki tüm kullanıcılar için çok faktörlü kimlik doğrulama (MFA) etkinleştirilmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.2.2.10": {
+    "Title": "Güvenlik bilgisi kaydı için yönetilen cihaz zorunlu kılınmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.2.2.11": {
+    "Title": "Intune cihaz kaydı için oturum açma sıklığı \"Her seferinde\" olarak ayarlanmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.2.2.12": {
+    "Title": "Cihaz kodu akışı (device code flow) ile oturum açma engellenmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.2.2.13": {
+    "Title": "Tüm kullanıcılar için periyodik yeniden kimlik doğrulama zorunlu kılınmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.2.2.14": {
+    "Title": "Güvenilir adlandırılmış konumlar (Named Locations) tanımlanmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.2.2.15": {
+    "Title": "Coğrafi dışlama tabanlı erişim denetimleri uygulanmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.2.2.16": {
+    "Title": "Oturum belirteçleri (session tokens) için Belirteç Koruması (Token Protection) zorunlu kılınmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.2.2.17": {
+    "Title": "Kimlik doğrulama aktarımı (authentication transfer) engellenmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.2.2.2": {
+    "Title": "Tüm kullanıcılar için çok faktörlü kimlik doğrulama (MFA) etkinleştirilmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.2.2.4": {
+    "Title": "Yönetici kullanıcılar için oturum açma sıklığı etkinleştirilmeli ve tarayıcı oturumları kalıcı olmamalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.2.2.5": {
+    "Title": "Yöneticiler için oltalamaya dayanıklı MFA gücü zorunlu kılınmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.2.2.8": {
+    "Title": "Orta ve yüksek oturum açma riski (sign-in risk) Koşullu Erişim ile engellenmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.2.2.9": {
+    "Title": "Kimlik doğrulama için yönetilen cihaz zorunlu kılınmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.2.3.1": {
+    "Title": "Microsoft Authenticator uygulaması MFA yorgunluğu (MFA fatigue) saldırılarına karşı yapılandırılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.2.3.10": {
+    "Title": "Tamamlayıcı uygulamalarda (companion apps) Microsoft Authenticator devre dışı bırakılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.2.3.2": {
+    "Title": "Özel yasaklı parola listeleri kullanılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.2.3.3": {
+    "Title": "Şirket içi Active Directory için Entra Parola Koruması etkinleştirilmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.2.3.4": {
+    "Title": "Tüm üye kullanıcıların MFA kaydı tamamlanmış (MFA capable) olmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.2.3.6": {
+    "Title": "Sistem tarafından tercih edilen çok faktörlü kimlik doğrulama (System-preferred MFA) etkinleştirilmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.2.3.7": {
+    "Title": "E-posta OTP kimlik doğrulama yöntemi devre dışı bırakılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.2.3.8": {
+    "Title": "Hesap kilitleme eşiği 10 veya daha düşük olarak ayarlanmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.2.3.9": {
+    "Title": "Hesap kilitleme süresi en az 60 saniye olarak ayarlanmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.3.1": {
+    "Title": "Ayrıcalıklı rol atamaları kalıcı olmak yerine PIM üzerinden etkinleştirilebilir olmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.3.2": {
+    "Title": "Misafir kullanıcılar için erişim gözden geçirmeleri (Access Reviews) yapılandırılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.3.3": {
+    "Title": "Ayrıcalıklı roller için erişim gözden geçirmeleri (Access Reviews) yapılandırılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.3.4": {
+    "Title": "Global Administrator rol etkinleştirmesi için onay zorunlu kılınmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.3.5": {
+    "Title": "Privileged Role Administrator rol etkinleştirmesi için onay zorunlu kılınmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.6.1.1": {
+    "Title": "Kuruluş genelinde Exchange denetim günlüğü (AuditDisabled = False) etkinleştirilmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.6.1.2": {
+    "Title": "Posta kutusu denetim eylemleri yapılandırılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.6.2.1": {
+    "Title": "Harici otomatik e-posta yönlendirmenin tüm biçimleri engellenmeli veya kapatılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.6.2.3": {
+    "Title": "Harici göndericilerden gelen e-postalar açıkça işaretlenmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.6.3.1": {
+    "Title": "Kullanıcıların Outlook eklentisi yüklemesine izin verilmemelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.6.3.2": {
+    "Title": "Outlook içine kişisel e-posta hesapları ve takvim ekleme özelliği kapatılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.6.5.1": {
+    "Title": "Exchange Online için modern kimlik doğrulama etkinleştirilmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.6.5.2": {
+    "Title": "Son kullanıcılar için MailTips uyarıları etkinleştirilmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.6.5.4": {
+    "Title": "Exchange Online üzerinde SMTP AUTH devre dışı bırakılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.6.5.5": {
+    "Title": "Direct Send e-posta gönderimleri reddedilmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.7.2.1": {
+    "Title": "SharePoint uygulamaları için modern kimlik doğrulama zorunlu kılınmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.7.2.10": {
+    "Title": "Doğrulama kodu ile yeniden kimlik doğrulama süresi sınırlandırılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.7.2.3": {
+    "Title": "SharePoint harici içerik paylaşımı sınırlandırılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.7.2.4": {
+    "Title": "OneDrive içerik paylaşımı sınırlandırılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.7.2.6": {
+    "Title": "SharePoint harici paylaşımı izinli/engelli etki alanı listeleriyle yönetilmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.7.2.8": {
+    "Title": "SharePoint harici paylaşımı belirli güvenlik gruplarıyla sınırlandırılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.8.2.1": {
+    "Title": "Microsoft Teams yönetim merkezinde harici etki alanları sınırlandırılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.8.2.4": {
+    "Title": "Kuruluşun deneme (trial) Teams kiracılarındaki hesaplarla iletişim kurması engellenmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.8.5.4": {
+    "Title": "Telefonla katılan kullanıcıların toplantı lobisini atlaması engellenmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.8.5.8": {
+    "Title": "Harici toplantı sohbeti kapatılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.8.5.9": {
+    "Title": "Toplantı kaydı varsayılan olarak kapalı olmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
   }
 }
