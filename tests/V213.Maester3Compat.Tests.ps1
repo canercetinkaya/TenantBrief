@@ -79,4 +79,15 @@ Describe 'Maester 3.0 Native Engine Compatibility' {
         $checkRaw | Should -Match 'Maester\.TestCatalog\.json'
         $checkRaw | Should -Not -Match '\$ctrl\.mappings'
     }
+
+    It 'ensures setup.ps1 has no UTF-8 BOM so irm | iex parses with zero errors' {
+        $setupPath = Join-Path $script:RepoRoot 'setup.ps1'
+        $bytes = [System.IO.File]::ReadAllBytes($setupPath)
+        ($bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) | Should -BeFalse
+
+        $raw = [System.IO.File]::ReadAllText($setupPath, [System.Text.UTF8Encoding]::new($false))
+        $errs = $null
+        $null = [System.Management.Automation.Language.Parser]::ParseInput($raw, [ref]$null, [ref]$errs)
+        $errs.Count | Should -Be 0
+    }
 }

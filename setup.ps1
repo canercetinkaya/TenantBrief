@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
 One-command zero-friction installer and guided runner for TenantBrief on Windows (PowerShell 5.1 or 7+).
 
@@ -64,7 +64,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 Write-Information -MessageData '========================================================================' -InformationAction Continue
-Write-Information -MessageData '  TenantBrief — Guided Setup & Multi-Engine M365 Assessment Bootstrap   ' -InformationAction Continue
+Write-Information -MessageData '  TenantBrief - Guided Setup & Multi-Engine M365 Assessment Bootstrap   ' -InformationAction Continue
 Write-Information -MessageData '  Read-only assessment | Local install (outside OneDrive) | Zero-git    ' -InformationAction Continue
 Write-Information -MessageData '========================================================================' -InformationAction Continue
 
