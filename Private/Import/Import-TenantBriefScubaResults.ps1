@@ -72,7 +72,17 @@ function Import-TenantBriefScubaResults {
         } else {
             'Low'
         }
+        # Exact CISA ScubaGear v2.0.0 SecuritySuite controls. These labels
+        # describe the Microsoft implementation, not tenant entitlements.
+        # https://github.com/cisagov/ScubaGear/blob/v2.0.0/PowerShell/ScubaGear/baselines/securitysuite.md
+        # https://learn.microsoft.com/en-us/defender-office-365/anti-malware-policies-configure
+        # https://learn.microsoft.com/en-us/purview/dlp-microsoft-teams#dlp-licensing-for-microsoft-teams
+        # https://learn.microsoft.com/en-us/office365/servicedescriptions/microsoft-365-service-descriptions/microsoft-365-tenantlevel-services-licensing-guidance/microsoft-purview-service-description#microsoft-purview-data-loss-prevention-endpoint-data-loss-prevention-dlp
+        # https://learn.microsoft.com/en-us/office365/servicedescriptions/office-365-advanced-threat-protection-service-description#feature-availability
         $scubaLic = switch -Regex ($fullScubaId) {
+            '^SCUBA-MS\.SECURITYSUITE\.1\.1v1$' { 'Exchange Online Protection (common attachments filter)'; break }
+            '^SCUBA-MS\.SECURITYSUITE\.3\.2v1$' { 'Microsoft 365 E5 or qualifying Purview licensing (Teams message DLP and Endpoint DLP)'; break }
+            '^SCUBA-MS\.SECURITYSUITE\.7\.1v1$' { 'Defender for Office 365 Plan 1 (Microsoft Safe Links implementation)'; break }
             '^SCUBA-MS\.AAD\.(2\.|7\.)'    { 'Entra ID P2'; break }
             '^SCUBA-MS\.AAD\.(1\.|3\.)'    { 'Entra ID P1'; break }
             '^SCUBA-MS\.AAD\.'             { 'Entra ID Free'; break }
@@ -82,7 +92,7 @@ function Import-TenantBriefScubaResults {
             '^SCUBA-MS\.TEAMS\.'           { 'Microsoft Teams (M365)'; break }
             '^SCUBA-MS\.POWERPLATFORM\.'   { 'Power Platform (M365)'; break }
             '^SCUBA-MS\.POWERBI\.'         { 'Power BI / Microsoft Fabric'; break }
-            default                        { 'Microsoft 365 E3' }
+            default                        { 'Unverified' }
         }
         $out.Add([PSCustomObject]@{
             TestId                 = $fullScubaId

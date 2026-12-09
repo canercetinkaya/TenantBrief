@@ -34,7 +34,7 @@ Please include:
 4. **Deep Anonymization (`-Anonymize`):**
    - Masks tenant domains, GUIDs/TenantIds, and UPN/email addresses across findings (`Title`, `Result`, `Description`, `SkippedReason`, `Remediation`, `ErrorRemedy`), `PlannedFindings`, and MFA summary text.
 5. **Optional Azure AI Translator Data-Flow:**
-   - No data leaves the machine unless `-TranslatorKey` (or `$env:AZURE_TRANSLATOR_KEY`) is explicitly supplied with `-Language tr`.
+   - TenantBrief does not upload report text for translation unless `-TranslatorKey` is explicitly supplied with `-Language tr`; setting an environment variable alone does not opt in. ORCA 2.8.1 runs live only with explicit `-RunLiveOrca` and then sends usage statistics (hashed initial tenant domain, tool version and channel) to its own endpoint. Importing ORCA JSON offline does not run ORCA or send those statistics. [ORCA 2.8.1 source](https://www.powershellgallery.com/packages/ORCA/2.8.1/Content/ORCA.psm1).
    - `-TranslatorKey` accepts `[SecureString]` (recommended) or `[string]` and is never logged or written to report/manifest files.
    - Control titles and descriptions are sanitized through `Protect-TenantBriefSensitiveText` (stripping UPNs/emails, GUIDs, and tenant domains) before any outbound request to `api.cognitive.microsofttranslator.com`.
 

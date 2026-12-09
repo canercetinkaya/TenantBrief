@@ -18,7 +18,7 @@ function Import-TenantBriefOrcaResults {
         $cName = if ($item.PSObject.Properties['Name'] -and $item.Name) { [string]$item.Name } elseif ($item.PSObject.Properties['CheckName'] -and $item.CheckName) { [string]$item.CheckName } else { '' }
         if (-not $cName) { continue }
         $ocCount++
-        $ctrl = if ($item.PSObject.Properties['Control']) { [string]$item.Control } else { "ORCA-$ocCount" }
+        $ctrl = if ($item.PSObject.Properties['Control']) { [string]$item.Control } else { '' }
         $st   = if ($item.PSObject.Properties['Result']) { [string]$item.Result } else { '' }
         $area = if ($item.PSObject.Properties['Area'] -and $item.Area) { [string]$item.Area } else { 'Defender for Office 365' }
         $rec  = if ($item.PSObject.Properties['FailRecommendation']) { [string]$item.FailRecommendation } else { '' }
@@ -43,7 +43,9 @@ function Import-TenantBriefOrcaResults {
             'Exchange Online Protection (Included in M365)'
         }
         $out.Add([PSCustomObject]@{
-            TestId                 = if ($ctrl -like 'ORCA-*') { $ctrl } else { "ORCA-$ctrl" }
+            TestId                 = if ($ctrl -match '^(?:ORCA-)?[0-9]+(?:-[a-z0-9]+)*$') {
+                if ($ctrl -like 'ORCA-*') { $ctrl } else { "ORCA-$ctrl" }
+            } else { "ORCA-UNKNOWN-$ocCount" }
             TestTitle              = $cName
             TestStatus             = $mappedOrStatus
             TestRisk               = $mappedRisk

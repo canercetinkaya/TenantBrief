@@ -46,7 +46,7 @@
         [switch]$NoBrowser,
 
         [Parameter()]
-        [object]$TranslatorKey = $env:AZURE_TRANSLATOR_KEY,
+        [object]$TranslatorKey,
 
         [Parameter()]
         [string]$InputFastTrackJsonPath,
@@ -62,6 +62,9 @@
 
         [Parameter()]
         [string]$InputOrcaJsonPath,
+
+        [Parameter()]
+        [switch]$RunLiveOrca,
 
         [Parameter()]
         [string]$InputMaesterJsonPath,
@@ -86,8 +89,17 @@
         [switch]$Resume
     )
 
+    if ($RunLiveOrca -and ($InputOrcaJsonPath -or $InputReportJson -or $Resume)) {
+        throw 'Use -RunLiveOrca only for a fresh online assessment without -InputOrcaJsonPath.'
+    }
+
     $OutputPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputPath)
-    if ($OutputPath -like "$($env:SystemRoot)*") {
+    $systemRoot = [string]$env:SystemRoot
+    $isSystemPath = $IsWindows -and $systemRoot -and (
+        $OutputPath.Equals($systemRoot, [StringComparison]::OrdinalIgnoreCase) -or
+        $OutputPath.StartsWith($systemRoot.TrimEnd('\', '/') + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)
+    )
+    if ($isSystemPath) {
         $fallbackBase = Join-Path $HOME 'TenantBriefReport'
         Write-Warning "[TenantBrief] '$OutputPath' is inside a system-protected folder. Redirecting report output to '$fallbackBase'."
         $OutputPath = $fallbackBase
@@ -292,7 +304,7 @@ Invoke-ZtAssessment -Path '$rawOutEsc' -DisableTelemetry -NoBrowser
     $collectedTests = [System.Collections.Generic.List[object]]::new()
     if (-not $InputReportJson) {
         $accountName = if ($mgCheck -and $mgCheck.Account) { [string]$mgCheck.Account } else { '' }
-        foreach ($ct in @(Invoke-TenantBriefBaselineCollections -OutputPath $OutputPath -Account $accountName -Log $addLog -State $progressState -Diagnostics $diagnostics -Manifest $manifest -ManifestPath $manifestPath -SkipMaester:$SkipMaester -ScubaInteractiveLogin:$ScubaInteractiveLogin -ScubaProducts $ScubaProducts -AppAuth $script:TenantBriefAppAuth)) {
+        foreach ($ct in @(Invoke-TenantBriefBaselineCollections -OutputPath $OutputPath -Account $accountName -Log $addLog -State $progressState -Diagnostics $diagnostics -Manifest $manifest -ManifestPath $manifestPath -SkipMaester:$SkipMaester -RunLiveOrca:$RunLiveOrca -ScubaInteractiveLogin:$ScubaInteractiveLogin -ScubaProducts $ScubaProducts -AppAuth $script:TenantBriefAppAuth)) {
             if ($null -ne $ct) { $collectedTests.Add($ct) }
         }
     } else {
@@ -308,6 +320,8 @@ Invoke-ZtAssessment -Path '$rawOutEsc' -DisableTelemetry -NoBrowser
             & $markStage 2 'CISA ScubaGear' 'skipped' 'Offline mode: -InputReportJson supplied, ScubaGear was not executed.'
         }
 
+    }
+    if ($InputOrcaJsonPath -or $InputReportJson) {
         $orcaSource = if ($InputOrcaJsonPath) { $InputOrcaJsonPath } else { Join-Path $OutputPath 'raw-orca' }
         $orcaLoaded = @()
         if ($orcaSource -and (Test-Path $orcaSource)) {
@@ -317,7 +331,7 @@ Invoke-ZtAssessment -Path '$rawOutEsc' -DisableTelemetry -NoBrowser
             foreach ($oItem in $orcaLoaded) { $collectedTests.Add($oItem) }
             & $markStage 3 'Microsoft ORCA & Maester' 'completed' "Reused cached ORCA output ($($orcaLoaded.Count) controls)."
         } else {
-            & $markStage 3 'Microsoft ORCA' 'skipped' 'Offline mode: -InputReportJson supplied, ORCA was not executed.'
+            & $markStage 3 'Microsoft ORCA' 'skipped' 'No ORCA JSON was imported; ORCA was not executed.'
         }
     }
     if ($InputMaesterJsonPath) {
@@ -596,7 +610,7 @@ Invoke-ZtAssessment -Path '$rawOutEsc' -DisableTelemetry -NoBrowser
                     }
                     Start-Sleep -Seconds 4
                 }
-                try { $trCache | ConvertTo-Json -Depth 3 | Out-File -FilePath $trCachePath -Encoding UTF8 } catch {}
+                # Keep unreviewed automatic translations in memory for this run only.
             }
         } finally {
             $plainTranslatorKey = $null
@@ -613,6 +627,13 @@ Invoke-ZtAssessment -Path '$rawOutEsc' -DisableTelemetry -NoBrowser
             foreach ($propName in @('Title', 'Result', 'Description', 'SkippedReason', 'Remediation', 'RemediationTr', 'ErrorRemedy')) {
                 if ($item.PSObject.Properties[$propName] -and $item.$propName) {
                     $item.$propName = Protect-TenantBriefSensitiveText -Text ([string]$item.$propName) -TenantDomain $rawDomainForMask -TenantName $rawTenantNameForMask
+                }
+            }
+            foreach ($observation in @($item.SourceObservations)) {
+                foreach ($propName in @('Source', 'Id', 'Title', 'Risk', 'Result', 'Description', 'SkippedReason', 'Scope', 'EngineVersion')) {
+                    if ($observation.PSObject.Properties[$propName] -and $observation.$propName -is [string] -and $observation.$propName) {
+                        $observation.$propName = Protect-TenantBriefSensitiveText -Text $observation.$propName -TenantDomain $rawDomainForMask -TenantName $rawTenantNameForMask
+                    }
                 }
             }
         }
@@ -907,9 +928,24 @@ Invoke-ZtAssessment -Path '$rawOutEsc' -DisableTelemetry -NoBrowser
         foreach ($p in $cf.PSObject.Properties) {
             $val = $p.Value
             if ($p.Name -eq 'RemediationTr' -and $cf.PSObject.Properties['Remediation'] -and [string]$val -eq [string]$cf.Remediation) { continue }
-            if ($p.Name -in @('SkippedReason', 'ErrorRemedy', 'CanonicalId', 'MinimumLicense') -and [string]::IsNullOrEmpty([string]$val)) { continue }
+            if ($p.Name -in @('SkippedReason', 'ErrorRemedy', 'CanonicalId', 'ControlFamilyId', 'MinimumLicense') -and [string]::IsNullOrEmpty([string]$val)) { continue }
             if ($p.Name -in @('Result', 'Description') -and $val -is [string] -and $val.Length -gt 4000) {
                 $val = $val.Substring(0, 4000) + "`n..."
+            }
+            if ($p.Name -eq 'SourceObservations') {
+                # Keep complete evidence in JSON. Bound the HTML (and its CSV export) individually.
+                $val = @(foreach ($obs in @($val)) {
+                    $compactObs = [ordered]@{}
+                    foreach ($op in $obs.PSObject.Properties) {
+                        $text = $op.Value
+                        if ($op.Name -in @('Result', 'Description', 'SkippedReason', 'Scope') -and $text -is [string] -and $text.Length -gt 4000) {
+                            $text = $text.Substring(0, 4000)
+                            $compactObs['EvidenceTruncated'] = $true
+                        }
+                        $compactObs[$op.Name] = $text
+                    }
+                    [PSCustomObject]$compactObs
+                })
             }
             $entry[$p.Name] = $val
         }

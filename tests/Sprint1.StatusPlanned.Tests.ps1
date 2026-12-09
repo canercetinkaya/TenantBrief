@@ -3,7 +3,7 @@ BeforeAll {
     Import-Module (Join-Path $script:RepoRoot 'TenantBrief.psd1') -Force
 }
 
-Describe 'S1.3 - Status Priority (Failed 4 > Error 3 > Investigate 2 > Skipped/Planned 1 > Passed 0) & Planned Exclusion' {
+Describe 'S1.3 - Status Priority (Failed > Error > Investigate > Passed > Skipped > Planned) & Planned Exclusion' {
     It 'ranks Error above Passed and sets StatusConflict=true' {
         InModuleScope TenantBrief {
             $incoming = @(

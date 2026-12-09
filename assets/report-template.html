@@ -512,22 +512,25 @@
       return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib) || a.localeCompare(b);
     });
     const sourceCardsHtml = allSources.map(src => {
-      const items = F.filter(x => getSources(x).includes(src));
+      const items = getSourceEvidenceRows(F, src);
       const pCnt = items.filter(x => x.Status === 'Passed').length;
       const fCnt = items.filter(x => x.Status === 'Failed').length;
       const sCnt = items.filter(x => x.Status === 'Skipped' || x.Status === 'Planned').length;
+      const other = items.length - pCnt - fCnt - sCnt;
       return `<div class="card road-card" data-source="${esc(src)}" onclick="switchView('findings', 'ALL', document.getElementById('navAllFindings'), this.dataset.source)" style="padding:12px;">
         <div class="lbl" style="color:#c7d2fe;font-weight:600;">${esc(src)}</div>
         <div class="val" style="font-size:22px;">${items.length}</div>
         <div style="font-size:11.5px;color:var(--muted);margin-top:4px;">
           <span style="color:var(--ok)">${pCnt} ${isTr ? 'Geçti' : 'Pass'}</span> ·
           <span style="color:var(--fail)">${fCnt} ${isTr ? 'Açık' : 'Fail'}</span> ·
-          <span style="color:var(--skip)">${sCnt} ${isTr ? 'Atlandı' : 'Skip'}</span>
+          <span style="color:var(--skip)">${sCnt} ${isTr ? 'Atlandı' : 'Skip'}</span> ·
+          <span>${other} ${isTr ? 'İncele / hata / bilinmiyor' : 'Review / error / unknown'}</span>
         </div>
       </div>`;
     }).join('');
     document.getElementById('sourceCoverageCard').innerHTML = `
-      <h3 style="margin-bottom:10px;">${isTr ? 'Tarama Motoru ve Standart Kaynak Dağılımı (Filtrelemek için tıklayın)' : 'Engine & Standard Source Coverage (Click card to filter)'}</h3>
+      <h3 style="margin-bottom:10px;">${isTr ? 'Tarama motorları ve standartlar: kaynak sonuçları' : 'Engines and standards: source results'}</h3>
+      <p style="margin-bottom:8px;color:var(--muted);">${isTr ? 'Sayılar birleşik bulguları değil, kaynak gözlemlerini gösterir. Bir kaynağa tıklayarak ilgili bulgulara gidin.' : 'Counts refer to source observations, not consolidated findings. Select a source to see the related findings.'}</p>
       <div class="cards" style="margin-bottom:0;">${sourceCardsHtml}</div>
     `;
 
@@ -614,9 +617,11 @@
       const fixHigh = document.getElementById('simHigh').checked;
       const fixSkip = document.getElementById('simSkipped').checked;
       document.getElementById('simResults').innerHTML = (DATA.Frameworks || []).map(f => {
-        const scoped = f.SourceTag ? F.filter(x => getSources(x).includes(f.SourceTag)) : [];
-        const fHigh = scoped.length ? scoped.filter(x => x.Status === 'Failed' && (x.Risk === 'Critical' || x.Risk === 'High')).length : Math.min(f.Failed || 0, s.HighRiskFailed);
-        const fSkip = scoped.length ? scoped.filter(x => x.Status === 'Skipped').length : (f.Skipped || 0);
+        // The starting score is engine-specific; never use the merged finding's status or risk here.
+        // Old reports do not have per-observation risk, so simulate only outcomes that have evidence.
+        const scoped = f.SourceTag ? getSourceEvidenceRows(F, f.SourceTag) : [];
+        const fHigh = Math.min(f.Failed || 0, scoped.filter(x => x.Status === 'Failed' && (x.Risk === 'Critical' || x.Risk === 'High')).length);
+        const fSkip = Math.min(f.Skipped || 0, scoped.filter(x => x.Status === 'Skipped').length);
         const addedPass = (fixHigh ? fHigh : 0) + (fixSkip ? fSkip : 0);
         const newEval = Math.max(1, (f.Evaluated || 0) + (fixSkip ? fSkip : 0));
         const simScore = Math.min(100, Math.round((((f.Passed || 0) + addedPass) / newEval) * 1000) / 10);
@@ -1105,7 +1110,7 @@
         }).join('');
 
       const statuses = ['ALL', 'Failed', 'Passed', 'Skipped', 'Investigate', 'Planned', 'Error'];
-      document.getElementById('statusChips').innerHTML = `<span style="font-size:12px;color:var(--muted);">${isTr ? 'Durum:' : 'Status:'}</span>` +
+      document.getElementById('statusChips').innerHTML = `<span style="font-size:12px;color:var(--muted);">${isTr ? 'Birleşik durum:' : 'Overall status:'}</span>` +
         statuses.map(st => `<button class="chip ${activeStatusFilter === st ? 'active' : ''}" onclick="setStatus('${st}')">${st === 'ALL' ? (isTr ? 'Tümü' : 'All') : statusLabel(st)}</button>`).join('');
 
       const risks = ['ALL', 'Critical', 'High', 'Medium', 'Low'];
@@ -1116,6 +1121,46 @@
     function setStatus(s) { activeStatusFilter = s; renderFilterChips(); renderFindings(); }
     function setRisk(r) { activeRiskFilter = r; renderFilterChips(); renderFindings(); }
     function toggleAllDetails(open) { document.querySelectorAll('#findingsList details').forEach(d => d.open = open); }
+
+    function getSourceObservations(f) {
+      return Array.isArray(f.SourceObservations)
+        ? f.SourceObservations.filter(o => o && typeof o === 'object')
+        : [];
+    }
+
+    function getSourceEvidenceRows(findings, source) {
+      return findings.flatMap(f => {
+        const observations = getSourceObservations(f);
+        if (observations.length) return observations.filter(o => o.Source === source);
+        const sources = getSources(f);
+        if (!sources.includes(source)) return [];
+        const sourceStatus = f.SourceStatuses && Object.hasOwn(f.SourceStatuses, source)
+          ? f.SourceStatuses[source]
+          : (sources.length === 1 ? f.Status : '');
+        return [{ Status: sourceStatus, Risk: sources.length === 1 ? f.Risk : '' }];
+      });
+    }
+
+    function renderSourceObservations(observations) {
+      if (!observations.length) return '';
+      const sectionLabel = isTr ? 'Kaynak bazında sonuç ve kanıt' : 'Results and evidence by source';
+      return `<section aria-label="${sectionLabel}" style="margin-bottom:10px;"><strong>${sectionLabel}</strong>
+        <ul style="padding-inline-start:1.4rem;">${observations.map(o => {
+          const fields = [
+            [isTr ? 'Kapsam' : 'Scope', o.Scope],
+            [isTr ? 'Kanıt' : 'Evidence', o.Result],
+            [isTr ? 'Açıklama' : 'Description', o.Description],
+            [isTr ? 'Atlanma nedeni' : 'Skipped reason', o.SkippedReason],
+          ].filter(([, value]) => value).map(([label, value]) =>
+            `<div style="white-space:pre-wrap;overflow-wrap:anywhere;"><strong>${label}:</strong> ${esc(value)}</div>`
+          ).join('');
+          const version = o.EngineVersion ? ` · ${esc(o.EngineVersion)}` : '';
+          const title = o.Title ? `<div>${esc(o.Title)}</div>` : '';
+          const truncated = o.EvidenceTruncated ? `<div>${isTr ? 'Kanıt kısaltıldı. Tam metin JSON raporunda.' : 'Evidence excerpt. See the JSON report for full text.'}</div>` : '';
+          const risk = o.Risk ? ` · ${esc(riskLabel(o.Risk))}` : '';
+          return `<li style="margin-top:8px;overflow-wrap:anywhere;"><strong>${esc(o.Source)}</strong>${version} · <code>${esc(o.Id)}</code> · ${esc(statusLabel(o.Status))}${risk}${title}${fields}${truncated}</li>`;
+        }).join('')}</ul></section>`;
+    }
 
     function renderFindings() {
       const q = document.getElementById('searchInput').value.toLowerCase();
@@ -1140,7 +1185,7 @@
         if (cst !== 'ALL' && f.ImplementationCost !== cst) return false;
 
         if (q) {
-          const hay = `${f.Id} ${(f.CorrelatedIds || []).join(' ')} ${f.Title} ${f.Category} ${f.SfiPillar} ${f.MinimumLicense} ${doms.join(' ')} ${srcs.join(' ')} ${f.FrameworkRef} ${f.AdminPortal}`.toLowerCase();
+          const hay = `${f.Id} ${(f.CorrelatedIds || []).join(' ')} ${f.Title} ${f.Category} ${f.SfiPillar} ${f.MinimumLicense} ${doms.join(' ')} ${srcs.join(' ')} ${f.FrameworkRef} ${f.AdminPortal} ${f.ControlFamilyId || ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -1155,14 +1200,23 @@
         const doms = getDomains(f);
         const corrIds = Array.isArray(f.CorrelatedIds) && f.CorrelatedIds.length > 1 ? f.CorrelatedIds : [];
         const srcBadges = srcs.map(src => `<span class="tag src">${esc(src)}</span>`).join('');
-        const trText = f.RemediationTr || f.Remediation || '';
-        const trBox = isTr && trText
-          ? `<div style="margin-bottom:10px;padding:8px 10px;background:rgba(56,189,248,.08);border-left:3px solid var(--accent);border-radius:4px;"><strong>Türkçe İyileştirme Adımları:</strong><div style="margin-top:4px;">${esc(trText)}</div></div>`
+        const observations = getSourceObservations(f);
+        const evidenceBlock = renderSourceObservations(observations);
+        const remediationText = isTr ? (f.RemediationTr || f.Remediation) : f.Remediation;
+        const remediationLabel = isTr ? 'TenantBrief iyileştirme önerisi:' : 'TenantBrief remediation guidance:';
+        const remediationBlock = remediationText
+          ? `<div style="margin-bottom:10px;padding:8px 10px;background:rgba(56,189,248,.08);border-left:3px solid var(--accent);border-radius:4px;"><strong>${remediationLabel}</strong><div style="margin-top:4px;">${esc(remediationText)}</div></div>`
           : '';
         const impBlock = f.UserImpact ? `<div style="margin-bottom:8px;"><strong>${isTr ? 'Etki:' : 'Impact:'}</strong> <span style="color:#fcd34d;">${esc(f.UserImpact)}</span></div>` : '';
-        const resBlock = f.Result ? `<div style="margin-bottom:10px;"><strong>${isTr ? 'Tespit & Etkilenen Kaynaklar:' : 'Finding & Affected Resources:'}</strong>${renderMd(f.Result)}</div>` : '';
-        const skipBlock = f.SkippedReason ? `<div style="margin-bottom:10px;color:#d8b4fe;"><strong>${isTr ? 'Atlanma Nedeni:' : 'Skipped Reason:'}</strong> ${renderMd(f.SkippedReason)}</div>` : '';
-        const descBlock = f.Description ? `<div><strong>${isTr ? 'Açıklama ve Microsoft Önerisi:' : 'Description & Recommendation:'}</strong>${renderMd(f.Description)}</div>` : '';
+        const resBlock = !observations.length && f.Result ? `<div style="margin-bottom:10px;"><strong>${isTr ? 'Tespit & Etkilenen Kaynaklar:' : 'Finding & Affected Resources:'}</strong>${renderMd(f.Result)}</div>` : '';
+        const skipBlock = !observations.length && f.SkippedReason ? `<div style="margin-bottom:10px;color:#d8b4fe;"><strong>${isTr ? 'Atlanma Nedeni:' : 'Skipped Reason:'}</strong> ${renderMd(f.SkippedReason)}</div>` : '';
+        const descBlock = f.Description ? `<div><strong>${isTr ? 'Kontrol açıklaması:' : 'Control description:'}</strong>${renderMd(f.Description)}</div>` : '';
+        const conflict = f.StatusConflict === true
+          ? `<span class="tag" style="color:var(--text);">${isTr ? 'Kaynak sonuçları uyuşmuyor' : 'Source results disagree'}</span>`
+          : '';
+        const family = f.ControlFamilyId
+          ? `<span class="tag" title="${isTr ? 'İlişkili kontroller ayrı ayrı değerlendirilir' : 'Related checks are evaluated separately'}">${isTr ? 'İlişkili kontrol grubu:' : 'Related control family:'} ${esc(f.ControlFamilyId)}</span>`
+          : '';
 
         return `
           <div class="finding">
@@ -1171,6 +1225,7 @@
                 <div><code class="tag idtag">${esc(f.Id)}</code> <strong>${esc(f.Title)}</strong></div>
                 <div class="f-meta">
                   ${srcBadges}
+                  ${conflict}${family}
                   ${corrIds.length ? `<span class="tag">${isTr ? 'Eşleşen ID:' : 'Correlated:'} ${esc(corrIds.join(', '))}</span>` : ''}
                   <span class="tag">${esc(doms.join(', '))}</span>
                   <span class="tag">${esc(f.Category)}</span>
@@ -1188,16 +1243,23 @@
             </div>
             <details>
               <summary>${isTr ? 'Detaylar, Etkilenen Kaynaklar ve İyileştirme Adımları' : 'Details, Affected Resources & Remediation'}</summary>
-              <div class="rem-box">${trBox}${impBlock}${resBlock}${skipBlock}${descBlock}</div>
+              <div class="rem-box">${impBlock}${evidenceBlock}${resBlock}${skipBlock}${descBlock}${remediationBlock}</div>
             </details>
           </div>
         `;
       }).join('');
     }
 
+    function csvCell(value) {
+      let text = String(value ?? '');
+      // Quoting prevents column breaks, but does not prevent spreadsheet formulas.
+      if (/^[\t\r\n]|^[\s\u200B\uFEFF]*[=+\-@＝＋－＠]/u.test(text)) text = "'" + text;
+      return '"' + text.replace(/"/g, '""') + '"';
+    }
+
     function exportCsv() {
-      const rows = [['Id','CorrelatedIds','DomainPillar','Sources','Category','FrameworkRef','Status','Risk','Cost','License','RequiredRole','AdminPortal','Title']];
-      (currentFiltered.length ? currentFiltered : F).forEach(f => {
+      const rows = [['Id','CorrelatedIds','DomainPillar','Sources','Category','FrameworkRef','Status','Risk','Cost','License','RequiredRole','AdminPortal','Title','CanonicalId','ControlFamilyId','StatusConflict','SourceObservations']];
+      currentFiltered.forEach(f => {
         rows.push([
           f.Id,
           (f.CorrelatedIds || []).join('; '),
@@ -1211,8 +1273,12 @@
           f.MinimumLicense,
           f.RequiredRole,
           f.AdminPortal,
-          f.Title
-        ].map(v => '"' + String(v || '').replace(/"/g,'""') + '"'));
+          f.Title,
+          f.CanonicalId,
+          f.ControlFamilyId,
+          f.StatusConflict === true,
+          JSON.stringify(getSourceObservations(f))
+        ].map(csvCell));
       });
       const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');

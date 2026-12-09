@@ -74,6 +74,9 @@ function Invoke-TenantBriefBaselineCollections {
         [switch]$SkipMaester,
 
         [Parameter(Mandatory = $false)]
+        [switch]$RunLiveOrca,
+
+        [Parameter(Mandatory = $false)]
         [string[]]$ScubaProducts = @('aad', 'securitysuite', 'exo', 'powerplatform', 'sharepoint', 'teams', 'powerbi'),
 
         [Parameter(Mandatory = $false)]
@@ -273,7 +276,11 @@ function Invoke-TenantBriefBaselineCollections {
 
     $State.Stage = 3
     & $markStage 3 'Microsoft ORCA & Maester' 'started' ''
-    if (-not (Get-Module -ListAvailable -Name 'ORCA')) {
+    if (-not $RunLiveOrca) {
+        $orcaSkipped = $true
+        & $Log "[Stage 3/5] Live ORCA not requested. Use -InputOrcaJsonPath to import evidence without running ORCA."
+    }
+    if ($RunLiveOrca -and -not (Get-Module -ListAvailable -Name 'ORCA')) {
         if ($AutoFixDependencies) {
             & $Log "[Stage 3/5] ORCA not found — installing from PSGallery..."
             try { Install-Module -Name ORCA -Repository PSGallery -Scope CurrentUser -Force -AllowClobber -ErrorAction Stop } catch {
@@ -284,7 +291,7 @@ function Invoke-TenantBriefBaselineCollections {
             & $note 3 'ORCA' 'Module not installed. Run: Install-Module ORCA -Scope CurrentUser (or pass -AutoFixDependencies).'
         }
     }
-    if (Get-Module -ListAvailable -Name 'ORCA') {
+    if ($RunLiveOrca -and (Get-Module -ListAvailable -Name 'ORCA')) {
         $orcaOut = Join-Path $OutputPath 'raw-orca'
         if (-not (Test-Path $orcaOut)) { New-Item -ItemType Directory -Path $orcaOut -Force | Out-Null }
         try {
@@ -313,7 +320,7 @@ function Invoke-TenantBriefBaselineCollections {
                 & $note 3 'ORCA' 'Skipped: Exchange Online session not connected or Get-AcceptedDomain returned 0 domains.'
                 $orcaSkipped = $true
             } else {
-                & $Log "[Stage 3/5] Running Microsoft ORCA checks (Defender for Office 365)..."
+                & $Log "[Stage 3/5] Running live Microsoft ORCA checks (upstream usage statistics are enabled)..."
                 Import-Module ORCA -Global -DisableNameChecking -WarningAction SilentlyContinue -ErrorAction Stop 6>$null 3>$null | Out-Null
                 $null = Invoke-ORCA -Connect:$false -SCC:$false -PerformVersionCheck:$false -InstallModules:$false -ShowSurvey:$false -Output @('JSON') -OutputOptions @{ JSON = @{ OutputDirectory = $orcaOut } } 6>$null 3>$null
                 $orcaItems = @(Import-TenantBriefOrcaResults -Path $orcaOut)

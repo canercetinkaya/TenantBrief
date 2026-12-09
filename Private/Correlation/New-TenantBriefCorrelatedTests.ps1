@@ -6,116 +6,113 @@ function New-TenantBriefCorrelatedTests {
         [object[]]$Tests
     )
 
-    $statusRank = @{ 'Passed' = 0; 'Planned' = 1; 'Skipped' = 1; 'Investigate' = 2; 'Error' = 3; 'Failed' = 4 }
+    # Skipped and Planned are not measured evidence and must never mask a measured result.
+    $statusRank = @{ 'Planned' = 0; 'Skipped' = 1; 'Passed' = 2; 'Investigate' = 3; 'Error' = 4; 'Failed' = 5 }
     $riskRank = @{ 'Low' = 0; 'Medium' = 1; 'High' = 2; 'Critical' = 3 }
-    $enrichable = @('TestCategory', 'TestSfiPillar', 'TestImplementationCost', 'TestMinimumLicense', 'SkippedReason', 'TestResult', 'TestImpact', 'TestDescription')
+    $metadata = @('TestTitle', 'TestCategory', 'TestSfiPillar', 'TestImplementationCost', 'TestMinimumLicense', 'SkippedReason', 'TestResult', 'TestImpact', 'TestDescription')
     $crosswalkMap = Get-TenantBriefCrosswalkMap
-
-    # Ordered dictionary keeps report output deterministic between runs.
-    $correlated = [ordered]@{}
+    $buckets = [ordered]@{}
     $seq = 0
-    foreach ($t in @($Tests)) {
+    foreach ($t in $Tests) {
         if ($null -eq $t) { continue }
         $seq++
-
-        $isDict = $t -is [System.Collections.IDictionary]
-        $readProp = {
-            param([string]$n)
-            if ($isDict) { if ($t.Contains($n)) { return $t[$n] } return $null }
-            $p = $t.PSObject.Properties[$n]
-            if ($null -ne $p) { return $p.Value }
-            return $null
+        $id = ([string](Get-TenantBriefPropertyValue -Object $t -Name 'TestId')).Trim()
+        $idKey = $id.ToUpperInvariant()
+        $sources = @(Resolve-TenantBriefSourceTag -Test $t)
+        $status = [string](Get-TenantBriefPropertyValue -Object $t -Name 'TestStatus')
+        if (-not $statusRank.ContainsKey($status)) { $status = 'Investigate' }
+        $scope = [string](Get-TenantBriefPropertyValue -Object $t -Name 'AssessmentScope')
+        $version = [string](Get-TenantBriefPropertyValue -Object $t -Name 'EngineVersion')
+        $expectedSource = switch -Regex ($idKey) {
+            '^SCUBA-' { 'CISA SCuBA'; break }
+            '^ORCA-' { 'MDO / ORCA'; break }
+            '^MT\.' { 'Maester'; break }
+            '^CIS\.M365\.' { 'CIS M365'; break }
+            '^EIDSCA\.' { 'EIDSCA'; break }
+            '^\d+$' { 'ZeroTrust'; break }
         }
-
-        $rawId = ([string](& $readProp 'TestId')).Trim()
-        $rawIdKey = $rawId.ToUpperInvariant()
-        $pillarList = @(ConvertTo-TenantBriefPillarList -PillarValue (& $readProp 'TestPillar'))
-        $sourceList = @(Resolve-TenantBriefSourceTag -Test $t)
-        $newStatus = [string](& $readProp 'TestStatus')
-        $newRisk = [string](& $readProp 'TestRisk')
-
-        $cwEntry = if ($rawIdKey -and $crosswalkMap.ContainsKey($rawIdKey)) { $crosswalkMap[$rawIdKey] } else { $null }
-        $canonicalId = if ($cwEntry) { [string]$cwEntry.canonicalId } else { '' }
-        $corrKey = if ($canonicalId) {
-            "CW:$canonicalId"
-        } elseif ($rawIdKey) {
-            "RAW:$(($sourceList -join '+').ToUpperInvariant())|$rawIdKey"
+        $declaredSource = [string](Get-TenantBriefPropertyValue -Object $t -Name 'TestSource')
+        # Some reports import an upstream pack under the host engine without an explicit TestSource.
+        if ($idKey -and $expectedSource -and $declaredSource -and $declaredSource -ne $expectedSource) {
+            $entry = $null
+        } elseif ($idKey -and $crosswalkMap.ContainsKey($idKey)) {
+            $entry = $crosswalkMap[$idKey]
+        } else { $entry = $null }
+        $canonical = if ($entry) { [string]$entry.CanonicalId } else { '' }
+        $family = if ($entry) { [string]$entry.FamilyId } else { '' }
+        $key = if ($canonical) {
+            "CW:$canonical"
+        } elseif ($idKey) {
+            "RAW:$(($sources -join '+').ToUpperInvariant())|$idKey"
         } else {
             "SEQ:$seq"
         }
+        # An explicitly reported scope is never merged with a different or unstated scope.
+        if ($scope) { $key += "|SCOPE:$([Convert]::ToHexString([Text.Encoding]::UTF8.GetBytes($scope)))" }
+        if (-not $buckets.Contains($key)) { $buckets[$key] = [System.Collections.Generic.List[object]]::new() }
 
-        if ($correlated.Contains($corrKey)) {
-            $existing = $correlated[$corrKey]
-            foreach ($p in $pillarList) {
-                if ($p -and ($existing.TestPillar -notcontains $p)) {
-                    $existing.TestPillar = @($existing.TestPillar) + $p
-                }
-            }
-            foreach ($s in $sourceList) {
-                if ($s -and ($existing.TestSources -notcontains $s)) {
-                    $existing.TestSources = @($existing.TestSources) + $s
-                }
-                if ($s) {
-                    if ($existing.SourceStatuses.Contains($s)) {
-                        $prevSrcStatus = [string]$existing.SourceStatuses[$s]
-                        if (($statusRank[$newStatus] ?? 0) -gt ($statusRank[$prevSrcStatus] ?? 0)) {
-                            $existing.SourceStatuses[$s] = $newStatus
-                        }
-                    } else {
-                        $existing.SourceStatuses[$s] = $newStatus
-                    }
-                }
-            }
-            if ($rawId -and ($existing.CorrelatedIds -notcontains $rawId)) {
-                $existing.CorrelatedIds = @($existing.CorrelatedIds) + $rawId
-            }
-
-            $oldStatus = [string]$existing.TestStatus
-            if (($statusRank[$newStatus] ?? 0) -gt ($statusRank[$oldStatus] ?? 0)) {
-                $existing.TestStatus = $newStatus
-            }
-            # Avoid letting an unexecuted Skipped duplicate override or inflate an evaluated control's risk.
-            if ($newStatus -notin @('Skipped', 'Planned') -or ($oldStatus -in @('Skipped', 'Planned'))) {
-                if (($riskRank[$newRisk] ?? 0) -gt ($riskRank[[string]$existing.TestRisk] ?? 0)) {
-                    $existing.TestRisk = $newRisk
-                }
-            }
-            # Keep the richest metadata available from any engine reporting the same control.
-            foreach ($field in $enrichable) {
-                $incoming = Get-TenantBriefPropertyValue -Object $t -Name $field
-                if ($incoming -and -not (Get-TenantBriefPropertyValue -Object $existing -Name $field)) {
-                    $existing.$field = $incoming
-                }
-            }
-            $distinctStatuses = @($existing.SourceStatuses.Values | Where-Object { $_ } | Select-Object -Unique)
-            $existing.StatusConflict = ($distinctStatuses.Count -gt 1)
-        } else {
-            $srcStatuses = [ordered]@{}
-            foreach ($s in $sourceList) {
-                if ($s) { $srcStatuses[$s] = $newStatus }
-            }
-            $correlated[$corrKey] = [PSCustomObject]@{
-                CanonicalId            = $canonicalId
-                TestId                 = $rawId
-                CorrelatedIds          = if ($rawId) { @($rawId) } else { @() }
-                TestTitle              = & $readProp 'TestTitle'
-                TestStatus             = $newStatus
-                TestRisk               = $newRisk
-                TestPillar             = @($pillarList)
-                TestSources            = @($sourceList)
-                SourceStatuses         = $srcStatuses
-                StatusConflict         = $false
-                TestCategory           = & $readProp 'TestCategory'
-                TestSfiPillar          = & $readProp 'TestSfiPillar'
-                TestImplementationCost = & $readProp 'TestImplementationCost'
-                TestMinimumLicense     = & $readProp 'TestMinimumLicense'
-                SkippedReason          = & $readProp 'SkippedReason'
-                TestResult             = & $readProp 'TestResult'
-                TestImpact             = & $readProp 'TestImpact'
-                TestDescription        = & $readProp 'TestDescription'
-            }
+        $observed = [ordered]@{
+            Id = $id
+            Source = [string]($sources | Select-Object -First 1)
+            Status = $status
+            Risk = [string](Get-TenantBriefPropertyValue -Object $t -Name 'TestRisk')
+            EngineVersion = $version
+            Scope = $scope
         }
+        foreach ($field in $metadata) {
+            $name = $field -replace '^Test', ''
+            $observed[$name] = [string](Get-TenantBriefPropertyValue -Object $t -Name $field)
+        }
+        $buckets[$key].Add([PSCustomObject]@{
+            CanonicalId = $canonical
+            FamilyId = $family
+            Sources = $sources
+            Pillars = @(ConvertTo-TenantBriefPillarList -PillarValue (Get-TenantBriefPropertyValue -Object $t -Name 'TestPillar'))
+            Observation = [PSCustomObject]$observed
+        })
     }
 
-    return @($correlated.Values)
+    foreach ($bucket in $buckets.Values) {
+        $entries = @($bucket | Sort-Object -Property `
+            @{ Expression = { $statusRank[$_.Observation.Status] }; Descending = $true }, `
+            @{ Expression = { $riskRank[$_.Observation.Risk] ?? 0 }; Descending = $true }, `
+            @{ Expression = { -not [string]::IsNullOrWhiteSpace($_.Observation.Result) }; Descending = $true }, `
+            @{ Expression = { $_.Observation.Source } }, `
+            @{ Expression = { $_.Observation.Id } }, `
+            @{ Expression = { $_.Observation | ConvertTo-Json -Compress } })
+        $winner = $entries[0]
+        $top = $winner.Observation
+        $sourceStatuses = [ordered]@{}
+        foreach ($row in $entries) {
+            foreach ($source in $row.Sources) {
+                if ($source -and -not $sourceStatuses.Contains($source)) {
+                    $sourceStatuses[$source] = $row.Observation.Status
+                }
+            }
+        }
+        $observations = @($entries | ForEach-Object Observation)
+        $measured = @($observations | Where-Object { $_.Status -notin @('Skipped', 'Planned') })
+        $riskPool = if ($measured.Count -gt 0) { $measured } else { $observations }
+        $maxRisk = $riskPool | Sort-Object -Property @{ Expression = { $riskRank[$_.Risk] ?? 0 }; Descending = $true }, Risk | Select-Object -First 1
+        $statuses = @($measured | ForEach-Object Status | Sort-Object -Unique)
+        $result = [ordered]@{
+            CanonicalId        = $winner.CanonicalId
+            ControlFamilyId    = $winner.FamilyId
+            TestId             = $top.Id
+            CorrelatedIds      = @($observations.Id | Where-Object { $_ } | Select-Object -Unique)
+            TestStatus         = $top.Status
+            TestRisk           = $maxRisk.Risk
+            TestPillar         = @($entries | ForEach-Object Pillars | Where-Object { $_ } | Select-Object -Unique)
+            TestSources        = @($sourceStatuses.Keys)
+            SourceStatuses     = $sourceStatuses
+            SourceObservations = $observations
+            StatusConflict     = ($statuses.Count -gt 1)
+        }
+        # Never borrow result, description or skip rationale from a different observation.
+        foreach ($field in $metadata) {
+            $name = $field -replace '^Test', ''
+            $result[$field] = $top.$name
+        }
+        [PSCustomObject]$result
+    }
 }

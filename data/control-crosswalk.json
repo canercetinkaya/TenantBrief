@@ -1,13 +1,25 @@
 {
-  "schemaVersion": "1.0.0",
-  "description": "Canonical cross-engine security control crosswalk verified against ZeroTrustAssessment 3.1.0, CISA ScubaGear 2.0.0 (including mappings/scuba-baseline-policy-migrations.csv), Maester 2.3.0 (MT/CIS/EIDSCA), and Microsoft ORCA 2.8.1.",
+  "schemaVersion": "1.1.0",
+  "description": "Canonical cross-engine security control crosswalk verified against ZeroTrustAssessment 3.1.0, CISA ScubaGear 2.0.0 (including mappings/scuba-baseline-policy-migrations.csv), Maester 3.0.0 (MT/CIS/EIDSCA), and Microsoft ORCA 2.8.1. Related IDs are not merged or scored as one control.",
+  "controlFamilies": [
+    {
+      "familyId": "TB-ID-PRIVILEGED-PIM",
+      "ids": ["21815", "21816", "21817", "21819", "SCUBA-MS.AAD.7.4v1", "SCUBA-MS.AAD.7.5v1", "SCUBA-MS.AAD.7.6v1", "SCUBA-MS.AAD.7.8v1", "MT.1025"],
+      "sources": [
+        "https://www.powershellgallery.com/packages/ZeroTrustAssessment/3.1.0/Content/tests%5CTest-Assessment.21816.ps1",
+        "https://github.com/cisagov/ScubaGear/blob/v2.0.0/PowerShell/ScubaGear/baselines/aad.md#msaad75v1",
+        "https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access"
+      ]
+    }
+  ],
   "controls": [
     {
       "canonicalId": "TB-ID-LEGACY-AUTH",
       "pillar": "Identity",
       "titleEn": "Block legacy authentication protocols",
       "titleTr": "Eski (legacy) kimlik doğrulama protokollerini engelle",
-      "ids": ["21796", "SCUBA-MS.AAD.1.1v1", "MT.1009", "MT.1010", "MT.1044"],
+      "ids": ["21796", "SCUBA-MS.AAD.1.1v1"],
+      "relatedIds": ["MT.1009", "MT.1010", "MT.1044"],
       "sources": [
         "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#msaad11v1",
         "https://maester.dev/docs/tests/MT.1009",
@@ -63,7 +75,8 @@
       "pillar": "Identity",
       "titleEn": "Configure Microsoft Authenticator to show sign-in context (number matching, app, location)",
       "titleTr": "Microsoft Authenticator bildirimlerinde oturum bağlamını (sayı eşleştirme, uygulama, konum) göster",
-      "ids": ["21802", "SCUBA-MS.AAD.3.3v2", "EIDSCA.AM03", "EIDSCA.AM06", "EIDSCA.AM09"],
+      "ids": ["21802", "SCUBA-MS.AAD.3.3v2"],
+      "relatedIds": ["EIDSCA.AM03", "EIDSCA.AM06", "EIDSCA.AM09"],
       "sources": [
         "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#msaad33v2",
         "https://maester.dev/docs/tests/EIDSCA.AM03"
@@ -85,7 +98,8 @@
       "pillar": "Identity",
       "titleEn": "Disable weak authentication methods (SMS, voice call, email OTP)",
       "titleTr": "Zayıf kimlik doğrulama yöntemlerini (SMS, sesli arama, e-posta OTP) devre dışı bırak",
-      "ids": ["SCUBA-MS.AAD.3.5v1", "SCUBA-MS.AAD.3.5v2", "CIS.M365.5.2.3.5", "EIDSCA.AS04", "EIDSCA.AV01"],
+      "ids": ["SCUBA-MS.AAD.3.5v1", "SCUBA-MS.AAD.3.5v2", "CIS.M365.5.2.3.5"],
+      "relatedIds": ["EIDSCA.AS04", "EIDSCA.AV01"],
       "sources": [
         "ScubaGear/mappings/scuba-baseline-policy-migrations.csv (MS.AAD.3.5v1 -> MS.AAD.3.5v2)",
         "https://maester.dev/docs/tests/CIS.M365.5.2.3.5"
@@ -96,7 +110,8 @@
       "pillar": "Identity",
       "titleEn": "Require phishing-resistant MFA for privileged administrative roles",
       "titleTr": "Ayrıcalıklı yönetici rolleri için kimlik avına dayanıklı MFA zorunlu kıl",
-      "ids": ["21783", "SCUBA-MS.AAD.3.6v1", "MT.1006"],
+      "ids": ["21783", "SCUBA-MS.AAD.3.6v1"],
+      "relatedIds": ["MT.1006"],
       "sources": [
         "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#msaad36v1",
         "https://maester.dev/docs/tests/MT.1006"
@@ -228,7 +243,8 @@
       "pillar": "Identity",
       "titleEn": "Ensure privileged administrative accounts are cloud-only",
       "titleTr": "Ayrıcalıklı yönetici hesaplarının yalnızca bulut (cloud-only) olmasını sağla",
-      "ids": ["SCUBA-MS.AAD.7.3v1", "CIS.M365.1.1.1", "MT.1026"],
+      "ids": ["SCUBA-MS.AAD.7.3v1", "CIS.M365.1.1.1"],
+      "relatedIds": ["MT.1026"],
       "sources": [
         "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#msaad73v1",
         "https://maester.dev/docs/tests/CIS.M365.1.1.1"
@@ -239,7 +255,8 @@
       "pillar": "Identity",
       "titleEn": "Eliminate permanent active assignments for highly privileged roles (enforce PIM JIT)",
       "titleTr": "Ayrıcalıklı rollerde kalıcı aktif atamaları kaldır ve PIM JIT zorunlu kıl",
-      "ids": ["21815", "SCUBA-MS.AAD.7.4v1", "MT.1025"],
+      "ids": ["21815", "SCUBA-MS.AAD.7.4v1"],
+      "relatedIds": ["MT.1025"],
       "sources": [
         "https://github.com/cisagov/ScubaGear/blob/main/PowerShell/ScubaGear/baselines/aad.md#msaad74v1",
         "https://maester.dev/docs/tests/MT.1025"
@@ -327,7 +344,8 @@
       "pillar": "Identity",
       "titleEn": "Enable Entra Password Protection custom banned list and on-premises agent",
       "titleTr": "Entra Parola Koruması özel yasaklı liste ve şirket içi korumasını etkinleştir",
-      "ids": ["21847", "21848", "EIDSCA.PR01", "EIDSCA.PR02", "EIDSCA.PR03"],
+      "ids": [],
+      "relatedIds": ["21847", "21848", "EIDSCA.PR01", "EIDSCA.PR02", "EIDSCA.PR03"],
       "sources": [
         "https://maester.dev/docs/tests/EIDSCA.PR01",
         "https://microsoft.github.io/zerotrustassessment/"
@@ -382,7 +400,8 @@
       "pillar": "SecOps",
       "titleEn": "Configure Defender for Office 365 Safe Links policies for email and Office apps",
       "titleTr": "Defender for Office 365 Güvenli Bağlantılar (Safe Links) politikalarını yapılandır",
-      "ids": ["41032", "CIS.M365.2.1.1", "ORCA-105", "ORCA-113", "ORCA-156", "ORCA-179"],
+      "ids": ["41032", "CIS.M365.2.1.1"],
+      "relatedIds": ["ORCA-105", "ORCA-113", "ORCA-156", "ORCA-179"],
       "sources": [
         "https://maester.dev/docs/tests/CIS.M365.2.1.1",
         "https://github.com/cammurray/orca"
@@ -415,7 +434,8 @@
       "pillar": "SecOps",
       "titleEn": "Enable Zero-hour Auto Purge (ZAP) for malware, phishing, and spam",
       "titleTr": "Zararlı yazılım, kimlik avı ve spam için Sıfırıncı Saat Otomatik Temizleme (ZAP) etkinleştir",
-      "ids": ["41039", "SCUBA-MS.EXO.10.3v1", "SCUBA-MS.SECURITYSUITE.1.2v1", "ORCA-120-malware", "ORCA-120-phish", "ORCA-120-spam"],
+      "ids": ["41039", "SCUBA-MS.EXO.10.3v1", "SCUBA-MS.SECURITYSUITE.1.2v1"],
+      "relatedIds": ["ORCA-120-malware", "ORCA-120-phish", "ORCA-120-spam"],
       "sources": [
         "ScubaGear/mappings/scuba-baseline-policy-migrations.csv (MS.EXO.10.3v1 -> MS.SECURITYSUITE.1.2v1)",
         "https://github.com/cammurray/orca"
@@ -437,7 +457,8 @@
       "pillar": "SecOps",
       "titleEn": "Configure Anti-Phishing impersonation, spoof intelligence, and mailbox intelligence",
       "titleTr": "Kimlik Avı Önleme (Anti-Phishing) taklit, spoof ve posta kutusu zekâsı korumasını yapılandır",
-      "ids": ["41033", "SCUBA-MS.EXO.11.1v1", "SCUBA-MS.SECURITYSUITE.2.1v1", "CIS.M365.2.1.7", "ORCA-112", "ORCA-115", "ORCA-180"],
+      "ids": ["41033", "SCUBA-MS.EXO.11.1v1", "SCUBA-MS.SECURITYSUITE.2.1v1", "CIS.M365.2.1.7"],
+      "relatedIds": ["ORCA-112", "ORCA-115", "ORCA-180"],
       "sources": [
         "ScubaGear/mappings/scuba-baseline-policy-migrations.csv (MS.EXO.11.1v1 -> MS.SECURITYSUITE.2.1v1)",
         "https://maester.dev/docs/tests/CIS.M365.2.1.7"

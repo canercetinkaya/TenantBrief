@@ -20,10 +20,13 @@ Describe 'S1.1 - Canonical Control Crosswalk (data/control-crosswalk.json) & Ups
             $c.pillar | Should -BeIn $script:CanonicalPillars
             $c.titleEn | Should -Not -BeNullOrEmpty
             $c.titleTr | Should -Not -BeNullOrEmpty
-            @($c.ids).Count | Should -BeGreaterOrEqual 2 -Because "$($c.canonicalId) must correlate at least 2 upstream IDs"
+            $same = @($c.ids)
+            $related = @(if ($c.PSObject.Properties['relatedIds']) { $c.relatedIds })
+            ($same.Count + $related.Count) | Should -BeGreaterOrEqual 2
+            $same.Count | Should -Not -Be 1 -Because 'a standalone check is not an equivalence group'
             @($c.sources).Count | Should -BeGreaterOrEqual 1 -Because "$($c.canonicalId) must cite at least 1 upstream source URL/path"
 
-            foreach ($uId in $c.ids) {
+            foreach ($uId in @($same + $related)) {
                 $uKey = ([string]$uId).Trim().ToUpperInvariant()
                 $seenUpstream.ContainsKey($uKey) | Should -BeFalse -Because "Upstream ID '$uId' mapped to multiple canonical controls"
                 $seenUpstream[$uKey] = $c.canonicalId
@@ -98,7 +101,8 @@ Describe 'S1.1 - Canonical Control Crosswalk (data/control-crosswalk.json) & Ups
 
         $missing = New-Object System.Collections.Generic.List[string]
         foreach ($c in $cw.controls) {
-            foreach ($uId in $c.ids) {
+            $related = @(if ($c.PSObject.Properties['relatedIds']) { $c.relatedIds })
+            foreach ($uId in @(@($c.ids) + $related)) {
                 $idStr = [string]$uId
                 if ($idStr -like 'SCUBA-*') {
                     if (-not $scubaValid.Contains($idStr)) { $missing.Add("$($c.canonicalId)::$idStr (ScubaGear)") }
