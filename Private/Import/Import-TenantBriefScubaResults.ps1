@@ -65,8 +65,26 @@ function Import-TenantBriefScubaResults {
             '^(Fail|Not Met)$' { 'Failed' }
             default            { 'Investigate' }
         }
+        $fullScubaId = if ($ctrl -like 'SCUBA-*') { $ctrl } else { "SCUBA-$ctrl" }
+        $scubaCost = if ($fullScubaId -match '^SCUBA-MS\.(AAD|DEFENDER)\.' -or $cat -match 'aad|securitysuite|defender') {
+            if ($req -match 'Conditional Access|phishing-resistant|MFA|PIM|Privileged|DLP|Safe Links|Safe Attachments') { 'Medium' } else { 'Low' }
+        } else {
+            'Low'
+        }
+        $scubaLic = switch -Regex ($fullScubaId) {
+            '^SCUBA-MS\.AAD\.(2\.|7\.)'    { 'Entra ID P2'; break }
+            '^SCUBA-MS\.AAD\.(1\.|3\.)'    { 'Entra ID P1'; break }
+            '^SCUBA-MS\.AAD\.'             { 'Entra ID Free'; break }
+            '^SCUBA-MS\.DEFENDER\.'        { 'Defender for Office 365 Plan 1 / Purview'; break }
+            '^SCUBA-MS\.EXO\.'             { 'Exchange Online (M365)'; break }
+            '^SCUBA-MS\.SHAREPOINT\.'      { 'SharePoint Online (M365)'; break }
+            '^SCUBA-MS\.TEAMS\.'           { 'Microsoft Teams (M365)'; break }
+            '^SCUBA-MS\.POWERPLATFORM\.'   { 'Power Platform (M365)'; break }
+            '^SCUBA-MS\.POWERBI\.'         { 'Power BI / Microsoft Fabric'; break }
+            default                        { 'Microsoft 365 E3' }
+        }
         $out.Add([PSCustomObject]@{
-            TestId                 = if ($ctrl -like 'SCUBA-*') { $ctrl } else { "SCUBA-$ctrl" }
+            TestId                 = $fullScubaId
             TestTitle              = $req
             TestStatus             = $mappedStatus
             TestRisk               = if ($crit -match 'Shall') { 'High' } else { 'Medium' }
@@ -74,8 +92,8 @@ function Import-TenantBriefScubaResults {
             TestSource             = 'CISA SCuBA'
             TestCategory           = $cat
             TestSfiPillar          = 'CISA SCuBA'
-            TestImplementationCost = ''
-            TestMinimumLicense     = ''
+            TestImplementationCost = $scubaCost
+            TestMinimumLicense     = $scubaLic
             SkippedReason          = ''
             TestResult             = $det
             TestImpact             = if ($crit -match 'Shall') { 'High' } else { 'Medium' }

@@ -57,8 +57,61 @@ Describe 'Maester 3.0 Native Engine Compatibility' {
 
         $items.Count | Should -Be 3
         ($items | Where-Object { $_.TestId -eq 'MT.1009' }).TestStatus | Should -Be 'Failed'
+        ($items | Where-Object { $_.TestId -eq 'MT.1009' }).TestMinimumLicense | Should -Not -BeNullOrEmpty
         ($items | Where-Object { $_.TestId -eq 'EIDSCA.AF01' }).SkippedReason | Should -Be 'Missing permission scope Policy.Read.All'
+        ($items | Where-Object { $_.TestId -eq 'EIDSCA.AF01' }).TestMinimumLicense | Should -Not -BeNullOrEmpty
         ($items | Where-Object { $_.TestId -eq 'CIS.M365.5.1.1.1' }).SkippedReason | Should -Be 'NotLicensedEntraIDP2'
+        ($items | Where-Object { $_.TestId -eq 'CIS.M365.5.1.1.1' }).TestMinimumLicense | Should -Not -BeNullOrEmpty
+    }
+
+    It 'populates ImplementationCost and MinimumLicense for ScubaGear and ORCA controls (Q06/Q07)' {
+        $tmpDir = Join-Path ([System.IO.Path]::GetTempPath()) ("tb-q67-" + [guid]::NewGuid().ToString('N').Substring(0, 8))
+        New-Item -ItemType Directory -Path $tmpDir -Force | Out-Null
+        try {
+            $scubaJson = Join-Path $tmpDir 'ScubaResults.json'
+            @{
+                Results = @{
+                    AAD = @(
+                        @{
+                            GroupName = 'Legacy Auth'
+                            Controls  = @(
+                                @{ 'Control ID' = 'MS.AAD.1.1v1'; Requirement = 'Block legacy authentication via Conditional Access'; Result = 'Fail'; Criticality = 'Shall'; Details = 'Not blocked' }
+                            )
+                        }
+                    )
+                    EXO = @(
+                        @{
+                            GroupName = 'SPF'
+                            Controls  = @(
+                                @{ 'Control ID' = 'MS.EXO.2.1v1'; Requirement = 'SPF records shall be published'; Result = 'Pass'; Criticality = 'Shall'; Details = 'Valid' }
+                            )
+                        }
+                    )
+                }
+            } | ConvertTo-Json -Depth 6 | Set-Content -Path $scubaJson -Encoding UTF8
+
+            $orcaJson = Join-Path $tmpDir 'ORCA-Report.json'
+            @{
+                Results = @(
+                    @{ Control = 'ORCA-108'; Name = 'Safe Links policy enabled'; Area = 'Safe Links'; Result = '0'; ChiValue = '20'; FailRecommendation = 'Enable Safe Links' }
+                )
+            } | ConvertTo-Json -Depth 4 | Set-Content -Path $orcaJson -Encoding UTF8
+
+            $scItems = InModuleScope TenantBrief -Parameters @{ P = $scubaJson } { param($P) @(Import-TenantBriefScubaResults -Path $P) }
+            $orItems = InModuleScope TenantBrief -Parameters @{ P = $orcaJson } { param($P) @(Import-TenantBriefOrcaResults -Path $P) }
+
+            $scItems.Count | Should -Be 2
+            ($scItems | Where-Object { $_.TestId -eq 'SCUBA-MS.AAD.1.1v1' }).TestImplementationCost | Should -Be 'Medium'
+            ($scItems | Where-Object { $_.TestId -eq 'SCUBA-MS.AAD.1.1v1' }).TestMinimumLicense | Should -Be 'Entra ID P1'
+            ($scItems | Where-Object { $_.TestId -eq 'SCUBA-MS.EXO.2.1v1' }).TestImplementationCost | Should -Be 'Low'
+            ($scItems | Where-Object { $_.TestId -eq 'SCUBA-MS.EXO.2.1v1' }).TestMinimumLicense | Should -Be 'Exchange Online (M365)'
+
+            $orItems.Count | Should -Be 1
+            $orItems[0].TestImplementationCost | Should -Be 'Medium'
+            $orItems[0].TestMinimumLicense | Should -Be 'Defender for Office 365 Plan 1'
+        } finally {
+            Remove-Item -LiteralPath $tmpDir -Recurse -Force -ErrorAction SilentlyContinue
+        }
     }
 
     It 'supports Maester 3.0 native engine without requiring a maester-tests folder in baseline collector' {

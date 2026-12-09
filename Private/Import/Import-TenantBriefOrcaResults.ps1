@@ -35,6 +35,13 @@ function Import-TenantBriefOrcaResults {
             }
         } else { 'Medium' }
         $mappedOrStatus = if ($st -in @('1', 'Pass', 'OK')) { 'Passed' } elseif ($st -in @('2', '0', 'Informational', 'Info', 'None')) { 'Investigate' } else { 'Failed' }
+        $orcaText = "$area $cName"
+        $orcaCost = if ($orcaText -match 'Safe Links|Safe Attachments|Impersonation|Preset|Quarantine') { 'Medium' } else { 'Low' }
+        $orcaLic  = if ($orcaText -match 'Safe Links|Safe Attachments|Impersonation|Preset|Attack Simulation|Defender for Office') {
+            'Defender for Office 365 Plan 1'
+        } else {
+            'Exchange Online Protection (Included in M365)'
+        }
         $out.Add([PSCustomObject]@{
             TestId                 = if ($ctrl -like 'ORCA-*') { $ctrl } else { "ORCA-$ctrl" }
             TestTitle              = $cName
@@ -44,8 +51,8 @@ function Import-TenantBriefOrcaResults {
             TestSource             = 'MDO / ORCA'
             TestCategory           = $area
             TestSfiPillar          = 'Defender for Office 365'
-            TestImplementationCost = ''
-            TestMinimumLicense     = ''
+            TestImplementationCost = $orcaCost
+            TestMinimumLicense     = $orcaLic
             SkippedReason          = ''
             TestResult             = if ($mappedOrStatus -eq 'Passed' -and $passTxt) { $passTxt } else { $rec }
             TestImpact             = 'Medium'

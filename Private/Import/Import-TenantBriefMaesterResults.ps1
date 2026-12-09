@@ -112,6 +112,35 @@
             }
         }
 
+        $mtContext = "$rawId $catLabel $cleanTitle"
+        $mtCost = if ($mtContext -match 'Conditional Access|PIM|Privileged Identity|Intune|BitLocker|DLP|Sensitivity Label|Zero Trust') { 'Medium' } else { 'Low' }
+        $mtLic = if ($rawId -like 'CIS.M365.*') {
+            switch -Regex ($rawId) {
+                '^CIS\.M365\.2\.'         { 'Defender for Office 365 Plan 1 / EXO'; break }
+                '^CIS\.M365\.3\.'         { 'Microsoft 365 E3 / Purview Audit'; break }
+                '^CIS\.M365\.(4\.|5\.1\.4\.6$)' { 'Microsoft Intune Plan 1'; break }
+                '^CIS\.M365\.5\.'         {
+                    if ($cleanTitle -match 'PIM|Privileged Identity|Access review|Risk|Identity Protection') { 'Entra ID P2' }
+                    elseif ($cleanTitle -match 'Conditional Access|Named Location|Authentication Strength|MFA|Password Protection') { 'Entra ID P1' }
+                    else { 'Entra ID Free' }
+                    break
+                }
+                '^CIS\.M365\.6\.'         { 'Exchange Online (M365)'; break }
+                '^CIS\.M365\.7\.'         { 'SharePoint Online (M365)'; break }
+                '^CIS\.M365\.8\.'         { 'Microsoft Teams (M365)'; break }
+                default                   { 'Microsoft 365 E3 / Business Basic+' }
+            }
+        } elseif ($rawId -like 'EIDSCA.*') {
+            if ($mtContext -match 'PR0|Password Protection|Conditional Access') { 'Entra ID P1' } else { 'Entra ID Free' }
+        } else {
+            if ($mtContext -match 'Identity Protection|PIM|Privileged Identity|Access Review|Risk Policy|User Risk|Sign-in Risk') { 'Entra ID P2' }
+            elseif ($mtContext -match 'Conditional Access|Authentication Strength|Named Location|Intune|Device Compliance') { 'Entra ID P1' }
+            elseif ($mtContext -match 'Exchange|Mail|DKIM|DMARC|SPF|MOERA|SMTP') { 'Exchange Online (M365)' }
+            elseif ($mtContext -match 'Defender|XDR|Purview|DLP|Sensitivity Label') { 'Microsoft 365 E5 / Defender' }
+            elseif ($mtContext -match 'SharePoint|OneDrive|Teams') { 'Microsoft 365 E3' }
+            else { 'Entra ID Free' }
+        }
+
         $out.Add([PSCustomObject]@{
             TestId                 = $rawId
             TestTitle              = $cleanTitle
@@ -121,8 +150,8 @@
             TestSource             = $sourceTag
             TestCategory           = $catLabel
             TestSfiPillar          = 'Protect identities and secrets'
-            TestImplementationCost = 'Low'
-            TestMinimumLicense     = ''
+            TestImplementationCost = $mtCost
+            TestMinimumLicense     = $mtLic
             SkippedReason          = $skipR
             TestResult             = $tRes
             TestImpact             = $mappedRisk
