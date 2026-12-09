@@ -118,10 +118,14 @@ Describe 'TenantBrief Module' {
             $r.Count | Should -Be 1
             $r[0].TestStatus | Should -Be 'Failed'
             $r[0].TestRisk | Should -Be 'High'
-            (@($r[0].TestPillar) -join ',') | Should -Be 'Identity,CISA SCuBA'
-            # The first engine with a value wins; empty fields are enriched from the other engine.
-            $r[0].TestImplementationCost | Should -Be 'Low'
-            $r[0].TestDescription | Should -Be 'ZeroTrustAssessment text'
+            $r[0].TestPillar | Should -Contain 'Identity'
+            $r[0].TestPillar | Should -Contain 'CISA SCuBA'
+            # The failing result must not inherit the passing engine's evidence or cost.
+            $r[0].TestImplementationCost | Should -BeNullOrEmpty
+            $r[0].TestDescription | Should -Be 'ScubaGear requirement text'
+            $r[0].TestResult | Should -Be 'Guests excluded from policy.'
+            ($r[0].SourceObservations | Where-Object Status -eq 'Passed').ImplementationCost | Should -Be 'Low'
+            ($r[0].SourceObservations | Where-Object Status -eq 'Passed').Description | Should -Be 'ZeroTrustAssessment text'
         }
     }
 
