@@ -143,4 +143,34 @@ Describe 'Maester 3.0 Native Engine Compatibility' {
         $null = [System.Management.Automation.Language.Parser]::ParseInput($raw, [ref]$null, [ref]$errs)
         $errs.Count | Should -Be 0
     }
+
+    It 'uses verified control-level remediation playbooks for canonical and control IDs in TR and EN' {
+        $pbPath = Join-Path $script:RepoRoot 'data/remediation-playbooks.json'
+        Test-Path -LiteralPath $pbPath | Should -BeTrue
+        $pb = Get-Content -LiteralPath $pbPath -Raw -Encoding UTF8 | ConvertFrom-Json
+        $pb.playbooks.'TB-ID-LEGACY-AUTH'.tr | Should -Match 'learn\.microsoft\.com'
+
+        $mockTest = [PSCustomObject]@{
+            TestId                 = '21796'
+            CanonicalId            = 'TB-ID-LEGACY-AUTH'
+            TestTitle              = 'Block legacy authentication'
+            TestStatus             = 'Failed'
+            TestRisk               = 'High'
+            TestPillar             = 'Identity'
+            TestSource             = 'ZeroTrust'
+            TestCategory           = 'Conditional Access'
+            TestSfiPillar          = 'Protect identities and secrets'
+            TestImplementationCost = 'Low'
+            TestMinimumLicense     = 'P1'
+            TestImpact             = 'Low'
+            TestDescription        = 'Legacy auth check'
+            TestResult             = 'Failed'
+        }
+        $trFinding = InModuleScope TenantBrief -Parameters @{ T = $mockTest } {
+            param($T)
+            @(New-TenantBriefFindings -Tests @($T) -PillarMap @{} -Language 'tr') | Select-Object -First 1
+        }
+        $trFinding.RemediationTr | Should -Match 'entra\.microsoft\.com'
+        $trFinding.RemediationTr | Should -Match 'https://learn\.microsoft\.com/'
+    }
 }

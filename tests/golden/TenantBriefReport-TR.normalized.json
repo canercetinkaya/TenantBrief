@@ -299,8 +299,8 @@
       "Description": "MFA blocks credential stuffing and password spray attacks.",
       "SkippedReason": "",
       "ErrorRemedy": "",
-      "Remediation": "1. Microsoft Entra yönetim merkezi (entra.microsoft.com) üzerinden 'Tüm kullanıcılar için MFA zorunlu kıl' kontrolünü açın. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/olay günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Conditional Access Administrator / Security Administrator]",
-      "RemediationTr": "1. Microsoft Entra yönetim merkezi (entra.microsoft.com) üzerinden 'Tüm kullanıcılar için MFA zorunlu kıl' kontrolünü açın. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/olay günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Conditional Access Administrator / Security Administrator]",
+      "Remediation": "1. Entra yönetim merkezi > Koruma > Koşullu Erişim > Politikalar yolundan tüm kullanıcılar için (break-glass hariç) Tüm bulut uygulamaları hedefinde 'Çok faktörlü kimlik doğrulama gerektir' politikası tanımlayın. 2. Kullanıcıların MFA kayıt oranını Kimlik Doğrulama Yöntemleri > Etkinlik > Kullanıcı Kayıt Ayrıntıları ekranından doğrulayın. 3. Önce pilot grupta test edip kademeli olarak tüm kullanıcılarda etkinleştirin. Kaynak: https://learn.microsoft.com/en-us/entra/identity/conditional-access/howto-conditional-access-policy-all-users-mfa [En Az Ayrıcalıklı Rol: Conditional Access Administrator / Security Administrator]",
+      "RemediationTr": "1. Entra yönetim merkezi > Koruma > Koşullu Erişim > Politikalar yolundan tüm kullanıcılar için (break-glass hariç) Tüm bulut uygulamaları hedefinde 'Çok faktörlü kimlik doğrulama gerektir' politikası tanımlayın. 2. Kullanıcıların MFA kayıt oranını Kimlik Doğrulama Yöntemleri > Etkinlik > Kullanıcı Kayıt Ayrıntıları ekranından doğrulayın. 3. Önce pilot grupta test edip kademeli olarak tüm kullanıcılarda etkinleştirin. Kaynak: https://learn.microsoft.com/en-us/entra/identity/conditional-access/howto-conditional-access-policy-all-users-mfa [En Az Ayrıcalıklı Rol: Conditional Access Administrator / Security Administrator]",
       "TranslationReviewed": false
     },
     {
@@ -340,8 +340,8 @@
       "Description": "Unmonitored acil durum hesabı accounts are a common persistence path.",
       "SkippedReason": "",
       "ErrorRemedy": "",
-      "Remediation": "1. Microsoft Entra yönetim merkezi (entra.microsoft.com) üzerinden 'Ensure acil durum hesabı accounts are excluded and monitored' kontrolünü açın. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/olay günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Conditional Access Administrator / Security Administrator]",
-      "RemediationTr": "1. Microsoft Entra yönetim merkezi (entra.microsoft.com) üzerinden 'Ensure acil durum hesabı accounts are excluded and monitored' kontrolünü açın. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/olay günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Conditional Access Administrator / Security Administrator]",
+      "Remediation": "1. Microsoft Entra yönetim merkezi (entra.microsoft.com) üzerinden 'Ensure acil durum hesabı accounts are excluded and monitored' yapılandırmasını denetleyin. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/denetim günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Conditional Access Administrator / Security Administrator]",
+      "RemediationTr": "1. Microsoft Entra yönetim merkezi (entra.microsoft.com) üzerinden 'Ensure acil durum hesabı accounts are excluded and monitored' yapılandırmasını denetleyin. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/denetim günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Conditional Access Administrator / Security Administrator]",
       "TranslationReviewed": true
     },
     {
@@ -381,8 +381,8 @@
       "Description": "FIDO2 and passkeys remove OTP interception risk.",
       "SkippedReason": "",
       "ErrorRemedy": "",
-      "Remediation": "1. Microsoft Entra yönetim merkezi (entra.microsoft.com) üzerinden 'Ensure oltalamaya dayanıklı authentication is used for administrators' kontrolünü açın. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/olay günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Conditional Access Administrator / Security Administrator]",
-      "RemediationTr": "1. Microsoft Entra yönetim merkezi (entra.microsoft.com) üzerinden 'Ensure oltalamaya dayanıklı authentication is used for administrators' kontrolünü açın. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/olay günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Conditional Access Administrator / Security Administrator]",
+      "Remediation": "1. Microsoft Entra yönetim merkezi (entra.microsoft.com) üzerinden 'Ensure oltalamaya dayanıklı authentication is used for administrators' yapılandırmasını denetleyin. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/denetim günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Conditional Access Administrator / Security Administrator]",
+      "RemediationTr": "1. Microsoft Entra yönetim merkezi (entra.microsoft.com) üzerinden 'Ensure oltalamaya dayanıklı authentication is used for administrators' yapılandırmasını denetleyin. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/denetim günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Conditional Access Administrator / Security Administrator]",
       "TranslationReviewed": true
     },
     {
@@ -422,8 +422,8 @@
       "Description": "Unassigned compliance policies leave endpoints unmanaged.",
       "SkippedReason": "",
       "ErrorRemedy": "",
-      "Remediation": "1. Microsoft Intune yönetim merkezi (intune.microsoft.com) üzerinden 'Ensure device compliance policies cover all platforms' kontrolünü açın. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/olay günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Intune Administrator]",
-      "RemediationTr": "1. Microsoft Intune yönetim merkezi (intune.microsoft.com) üzerinden 'Ensure device compliance policies cover all platforms' kontrolünü açın. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/olay günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Intune Administrator]",
+      "Remediation": "1. Microsoft Intune yönetim merkezi (intune.microsoft.com) üzerinden 'Ensure device compliance policies cover all platforms' yapılandırmasını denetleyin. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/denetim günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Intune Administrator]",
+      "RemediationTr": "1. Microsoft Intune yönetim merkezi (intune.microsoft.com) üzerinden 'Ensure device compliance policies cover all platforms' yapılandırmasını denetleyin. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/denetim günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Intune Administrator]",
       "TranslationReviewed": true
     },
     {
@@ -504,8 +504,8 @@
       "Description": "Partial label rollout leaves data unclassified.",
       "SkippedReason": "",
       "ErrorRemedy": "",
-      "Remediation": "1. Microsoft Purview portalı (purview.microsoft.com) üzerinden 'Ensure hassasiyet etiketleri are published to all users' kontrolünü açın. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/olay günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Compliance Administrator / Information Protection Admin]",
-      "RemediationTr": "1. Microsoft Purview portalı (purview.microsoft.com) üzerinden 'Ensure hassasiyet etiketleri are published to all users' kontrolünü açın. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/olay günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Compliance Administrator / Information Protection Admin]",
+      "Remediation": "1. Microsoft Purview portalı (purview.microsoft.com) üzerinden 'Ensure hassasiyet etiketleri are published to all users' yapılandırmasını denetleyin. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/denetim günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Compliance Administrator / Information Protection Admin]",
+      "RemediationTr": "1. Microsoft Purview portalı (purview.microsoft.com) üzerinden 'Ensure hassasiyet etiketleri are published to all users' yapılandırmasını denetleyin. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/denetim günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Compliance Administrator / Information Protection Admin]",
       "TranslationReviewed": true
     },
     {
@@ -627,8 +627,8 @@
       "Description": "Short retention limits post-incident forensics.",
       "SkippedReason": "",
       "ErrorRemedy": "",
-      "Remediation": "1. Microsoft Defender XDR / Sentinel (security.microsoft.com) üzerinden 'Ensure audit logs are retained for 180 days' kontrolünü açın. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/olay günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Security Administrator / Sentinel Contributor]",
-      "RemediationTr": "1. Microsoft Defender XDR / Sentinel (security.microsoft.com) üzerinden 'Ensure audit logs are retained for 180 days' kontrolünü açın. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/olay günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Security Administrator / Sentinel Contributor]",
+      "Remediation": "1. Microsoft Defender XDR / Sentinel (security.microsoft.com) üzerinden 'Ensure audit logs are retained for 180 days' yapılandırmasını denetleyin. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/denetim günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Security Administrator / Sentinel Contributor]",
+      "RemediationTr": "1. Microsoft Defender XDR / Sentinel (security.microsoft.com) üzerinden 'Ensure audit logs are retained for 180 days' yapılandırmasını denetleyin. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/denetim günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Security Administrator / Sentinel Contributor]",
       "TranslationReviewed": true
     },
     {
@@ -709,8 +709,8 @@
       "Description": "Without reviewers, consent requests stall or get bypassed.",
       "SkippedReason": "",
       "ErrorRemedy": "",
-      "Remediation": "1. Microsoft Entra yönetim merkezi (entra.microsoft.com) üzerinden 'Ensure admin consent workflow is enabled' kontrolünü açın. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/olay günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Conditional Access Administrator / Security Administrator]",
-      "RemediationTr": "1. Microsoft Entra yönetim merkezi (entra.microsoft.com) üzerinden 'Ensure admin consent workflow is enabled' kontrolünü açın. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/olay günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Conditional Access Administrator / Security Administrator]",
+      "Remediation": "1. Microsoft Entra yönetim merkezi (entra.microsoft.com) üzerinden 'Ensure admin consent workflow is enabled' yapılandırmasını denetleyin. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/denetim günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Conditional Access Administrator / Security Administrator]",
+      "RemediationTr": "1. Microsoft Entra yönetim merkezi (entra.microsoft.com) üzerinden 'Ensure admin consent workflow is enabled' yapılandırmasını denetleyin. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/denetim günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Conditional Access Administrator / Security Administrator]",
       "TranslationReviewed": true
     },
     {
@@ -791,8 +791,8 @@
       "Description": "Malicious links in chat bypass scanning.",
       "SkippedReason": "",
       "ErrorRemedy": "",
-      "Remediation": "1. Microsoft Defender & Exchange Yönetim Merkezi (security.microsoft.com) üzerinden 'Ensure Safe Links policies cover Teams' kontrolünü açın. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/olay günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Security Administrator / Exchange Administrator]",
-      "RemediationTr": "1. Microsoft Defender & Exchange Yönetim Merkezi (security.microsoft.com) üzerinden 'Ensure Safe Links policies cover Teams' kontrolünü açın. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/olay günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Security Administrator / Exchange Administrator]",
+      "Remediation": "1. Microsoft Defender & Exchange Yönetim Merkezi (security.microsoft.com) üzerinden 'Ensure Safe Links policies cover Teams' yapılandırmasını denetleyin. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/denetim günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Security Administrator / Exchange Administrator]",
+      "RemediationTr": "1. Microsoft Defender & Exchange Yönetim Merkezi (security.microsoft.com) üzerinden 'Ensure Safe Links policies cover Teams' yapılandırmasını denetleyin. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/denetim günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Security Administrator / Exchange Administrator]",
       "TranslationReviewed": true
     },
     {
@@ -955,8 +955,8 @@
       "Description": "Safe Links protection shall be enabled for email and Teams.",
       "SkippedReason": "",
       "ErrorRemedy": "",
-      "Remediation": "1. Microsoft Defender XDR / Sentinel (security.microsoft.com) üzerinden 'Safe Links protection shall be enabled for email and Teams.' kontrolünü açın. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/olay günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Security Administrator / Sentinel Contributor]",
-      "RemediationTr": "1. Microsoft Defender XDR / Sentinel (security.microsoft.com) üzerinden 'Safe Links protection shall be enabled for email and Teams.' kontrolünü açın. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/olay günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Security Administrator / Sentinel Contributor]",
+      "Remediation": "1. Microsoft Defender portalı (security.microsoft.com) > E-posta ve iş birliği > Politikalar ve kurallar > Tehdit politikaları > Kötü amaçlı yazılımdan koruma yolunu açın. 2. İlgili politikada 'Yaygın ek filtresini etkinleştir' (Common Attachment Types Filter) seçeneğini açın, dosya uzantı listesini (.iso, .lnk, .one, .vbs, .js, .exe vb.) güncelleyin ve eylemi 'İletiyi karantinaya al' olarak ayarlayın. Kaynak: https://learn.microsoft.com/en-us/defender-office-365/anti-malware-policies-configure [En Az Ayrıcalıklı Rol: Security Administrator / Sentinel Contributor]",
+      "RemediationTr": "1. Microsoft Defender portalı (security.microsoft.com) > E-posta ve iş birliği > Politikalar ve kurallar > Tehdit politikaları > Kötü amaçlı yazılımdan koruma yolunu açın. 2. İlgili politikada 'Yaygın ek filtresini etkinleştir' (Common Attachment Types Filter) seçeneğini açın, dosya uzantı listesini (.iso, .lnk, .one, .vbs, .js, .exe vb.) güncelleyin ve eylemi 'İletiyi karantinaya al' olarak ayarlayın. Kaynak: https://learn.microsoft.com/en-us/defender-office-365/anti-malware-policies-configure [En Az Ayrıcalıklı Rol: Security Administrator / Sentinel Contributor]",
       "TranslationReviewed": true
     },
     {
@@ -996,8 +996,8 @@
       "Description": "Critical spoof protection check",
       "SkippedReason": "",
       "ErrorRemedy": "",
-      "Remediation": "1. Microsoft Defender & Exchange Yönetim Merkezi (security.microsoft.com) üzerinden 'Anti-Phishing policy spoof intelligence enabled' kontrolünü açın. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/olay günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Security Administrator / Exchange Administrator]",
-      "RemediationTr": "1. Microsoft Defender & Exchange Yönetim Merkezi (security.microsoft.com) üzerinden 'Anti-Phishing policy spoof intelligence enabled' kontrolünü açın. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/olay günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Security Administrator / Exchange Administrator]",
+      "Remediation": "1. Microsoft Defender & Exchange Yönetim Merkezi (security.microsoft.com) üzerinden 'Anti-Phishing policy spoof intelligence enabled' yapılandırmasını denetleyin. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/denetim günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Security Administrator / Exchange Administrator]",
+      "RemediationTr": "1. Microsoft Defender & Exchange Yönetim Merkezi (security.microsoft.com) üzerinden 'Anti-Phishing policy spoof intelligence enabled' yapılandırmasını denetleyin. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/denetim günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Security Administrator / Exchange Administrator]",
       "TranslationReviewed": true
     },
     {
@@ -1078,8 +1078,8 @@
       "Description": "Ensure Koşullu Erişim requires MFA for all users.",
       "SkippedReason": "",
       "ErrorRemedy": "",
-      "Remediation": "1. Microsoft Entra yönetim merkezi (entra.microsoft.com) üzerinden 'Ayrıcalıklı yönetici rolleri için kimlik avına dayanıklı MFA zorunlu kıl' kontrolünü açın. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/olay günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Conditional Access Administrator / Security Administrator]",
-      "RemediationTr": "1. Microsoft Entra yönetim merkezi (entra.microsoft.com) üzerinden 'Ayrıcalıklı yönetici rolleri için kimlik avına dayanıklı MFA zorunlu kıl' kontrolünü açın. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/olay günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Conditional Access Administrator / Security Administrator]",
+      "Remediation": "1. Entra yönetim merkezi > Koruma > Koşullu Erişim > Politikalar yolunda yeni politika oluşturun ve tüm ayrıcalıklı dizin rollerini (Global Administrator, Security Administrator, Exchange/SharePoint/Intune Administrator vb.) hedefleyin (break-glass hariç). 2. Erişim denetimi: Kimlik doğrulama gücü gerektir > 'Oltalamaya dayanıklı MFA' (FIDO2 güvenlik anahtarı, Windows Hello for Business veya CBA) seçin. 3. Önce tüm yöneticilere FIDO2/WHfB kaydını tamamlatıp Report-only doğrulamasından sonra zorunlu kılın. Kaynak: https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-strengths [En Az Ayrıcalıklı Rol: Conditional Access Administrator / Security Administrator]",
+      "RemediationTr": "1. Entra yönetim merkezi > Koruma > Koşullu Erişim > Politikalar yolunda yeni politika oluşturun ve tüm ayrıcalıklı dizin rollerini (Global Administrator, Security Administrator, Exchange/SharePoint/Intune Administrator vb.) hedefleyin (break-glass hariç). 2. Erişim denetimi: Kimlik doğrulama gücü gerektir > 'Oltalamaya dayanıklı MFA' (FIDO2 güvenlik anahtarı, Windows Hello for Business veya CBA) seçin. 3. Önce tüm yöneticilere FIDO2/WHfB kaydını tamamlatıp Report-only doğrulamasından sonra zorunlu kılın. Kaynak: https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-strengths [En Az Ayrıcalıklı Rol: Conditional Access Administrator / Security Administrator]",
       "TranslationReviewed": false
     },
     {

@@ -7,6 +7,21 @@
         [Parameter(Mandatory = $false)][hashtable]$TranslationCache = @{}
     )
 
+    $playbooks = @{}
+    $pbPath = Join-Path $script:ModuleRoot 'data\remediation-playbooks.json'
+    if (Test-Path -LiteralPath $pbPath) {
+        try {
+            $pbRaw = Get-Content -LiteralPath $pbPath -Raw -Encoding UTF8 | ConvertFrom-Json
+            if ($pbRaw -and $pbRaw.PSObject.Properties['playbooks'] -and $pbRaw.playbooks) {
+                foreach ($prop in $pbRaw.playbooks.PSObject.Properties) {
+                    $playbooks[$prop.Name] = $prop.Value
+                }
+            }
+        } catch {
+            $playbooks = @{}
+        }
+    }
+
     foreach ($t in @($Tests)) {
         $pillarList = @(ConvertTo-TenantBriefPillarList -PillarValue (Get-TenantBriefPropertyValue -Object $t -Name 'TestPillar'))
         $pillarStr = $pillarList -join ', '
@@ -18,6 +33,7 @@
         $sourceStr = $sourceList -join ', '
         $corrRaw = @(Get-TenantBriefPropertyValue -Object $t -Name 'CorrelatedIds')
         $tid = [string](Get-TenantBriefPropertyValue -Object $t -Name 'TestId')
+        $canonicalId = [string](Get-TenantBriefPropertyValue -Object $t -Name 'CanonicalId')
         $corrList = if ($corrRaw.Count -gt 0) { @($corrRaw | Where-Object { $_ }) } elseif ($tid) { @($tid) } else { @() }
 
         $catRaw = [string](Get-TenantBriefPropertyValue -Object $t -Name 'TestCategory')
@@ -110,45 +126,74 @@
         $portalName = if ($i18n -and $i18n.portals.PSObject.Properties[$portalKey]) { [string]$i18n.portals.$portalKey } else { 'Microsoft 365 Admin Center' }
         $requiredRole = if ($i18n -and $i18n.roles.PSObject.Properties[$portalKey]) { [string]$i18n.roles.$portalKey } else { 'Security Administrator' }
 
-        # Extract concrete remediation bullet/step from Description on sentence boundaries (no ellipsis, no Learn/öğrenin artifacts).
+        # Extract concrete remediation bullet/step: 1) verified playbook, 2) human cache Remediation, 3) Description action (locale-clean)
         $remTr = ''
         $remLocalized = ''
         if ($statusRaw -in @('Failed', 'Investigate')) {
-            $extractedStep = ''
-            if ($fDesc -match '(?is)(?:\*\*Düzeltme işlemi\*\*|####\s*Remediation action|\*\*Remediation action\*\*)(.+)$') {
-                $rawLines = @($Matches[1] -split '\r?\n' | Where-Object {
-                    $ln = $_.Trim()
-                    $ln -and ($ln -notmatch '(?i)(Related links|İlgili bağlantılar|Learn|Daha fazla bilgi|öğrenin|For more information|See also)')
-                })
-                $remBlock = (($rawLines -join ' ') -replace '```[\s\S]*?```', ' ' -replace '\[([^\]]+)\]\([^\)]+\)', '$1' -replace 'https?://\S+', ' ' -replace '[#*_`>|\[\]]', ' ' -replace '\.\.\.+', '.' -replace '\s+', ' ').Trim()
-                # Keep complete sentences up to 220 chars without mid-word ellipsis
-                $sentences = @($remBlock -split '(?<=[.!?])\s+' | Where-Object {
-                    $_ -and ($_ -notmatch '(?i)(Related links|İlgili bağlantılar|Learn|Daha fazla bilgi|öğrenin|For more information)')
-                })
-                $acc = ''
-                foreach ($sent in $sentences) {
-                    $cand = if ($acc) { "$acc $sent" } else { $sent }
-                    if ($cand.Length -le 220) {
-                        $acc = $cand
-                    } else {
-                        if (-not $acc) {
-                            $cut = $sent.Substring(0, [Math]::Min(215, $sent.Length))
-                            $lastSp = $cut.LastIndexOf(' ')
-                            if ($lastSp -gt 40) { $cut = $cut.Substring(0, $lastSp) }
-                            $acc = $cut.TrimEnd(' ', ',', ';', ':', '.') + '.'
-                        }
-                        break
+            $pbMatch = $null
+            if ($playbooks.Count -gt 0) {
+                if ($canonicalId -and $playbooks.ContainsKey($canonicalId)) {
+                    $pbMatch = $playbooks[$canonicalId]
+                } elseif ($tid -and $playbooks.ContainsKey($tid)) {
+                    $pbMatch = $playbooks[$tid]
+                } else {
+                    foreach ($cid in $corrList) {
+                        if ($cid -and $playbooks.ContainsKey($cid)) { $pbMatch = $playbooks[$cid]; break }
                     }
                 }
-                if ($acc -and $acc -notmatch '[.!?]$') { $acc = "$acc." }
-                $extractedStep = $acc.Trim()
             }
-            if ($extractedStep -and $extractedStep.Length -gt 12) {
-                $remTr = "$portalName üzerinden uygulayın: $extractedStep Pilot gruba Denetim (Report-only) kipinde uygulayıp doğruladıktan sonra Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: $requiredRole]"
-                $remEn = "Apply in $portalName`: $extractedStep Roll out in Report-only mode to a pilot group, verify sign-in/audit logs, then switch to Enforce. [Least-Privilege Role: $requiredRole]"
+
+            if ($pbMatch) {
+                $remTr = if ($pbMatch.PSObject.Properties['tr'] -and $pbMatch.tr) { "$($pbMatch.tr) [En Az Ayrıcalıklı Rol: $requiredRole]" } else { '' }
+                $remEn = if ($pbMatch.PSObject.Properties['en'] -and $pbMatch.en) { "$($pbMatch.en) [Least-Privilege Role: $requiredRole]" } else { $remTr }
+            } elseif ($Language -eq 'tr' -and $trEntry -and $trEntry.PSObject.Properties['Remediation'] -and -not [string]::IsNullOrWhiteSpace([string]$trEntry.Remediation)) {
+                $remTr = "$([string]$trEntry.Remediation) [En Az Ayrıcalıklı Rol: $requiredRole]"
+                $remEn = $remTr
             } else {
-                $remTr = "1. $portalName üzerinden '$fTitle' kontrolünü açın. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/olay günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: $requiredRole]"
-                $remEn = "1. Open '$fTitle' in $portalName. 2. Apply the change to a pilot group in Report-only mode and verify sign-in/audit logs. 3. Enforce incrementally after impact validation. [Least-Privilege Role: $requiredRole]"
+                $extractedStep = ''
+                if ($fDesc -match '(?is)(?:\*\*Düzeltme işlemi\*\*|####\s*Remediation action|\*\*Remediation action\*\*)(.+)$') {
+                    $rawLines = @($Matches[1] -split '\r?\n' | Where-Object {
+                        $ln = $_.Trim()
+                        $ln -and ($ln -notmatch '(?i)(Related links|İlgili bağlantılar|Learn|Daha fazla bilgi|öğrenin|For more information|See also)')
+                    })
+                    $remBlock = (($rawLines -join ' ') -replace '```[\s\S]*?```', ' ' -replace '\[([^\]]+)\]\([^\)]+\)', '$1' -replace 'https?://\S+', ' ' -replace '[#*_`>|\[\]]', ' ' -replace '\.\.\.+', '.' -replace '\s+', ' ').Trim()
+                    $sentences = @($remBlock -split '(?<=[.!?])\s+' | Where-Object {
+                        $_ -and ($_ -notmatch '(?i)(Related links|İlgili bağlantılar|Learn|Daha fazla bilgi|öğrenin|For more information)')
+                    })
+                    $acc = ''
+                    foreach ($sent in $sentences) {
+                        $cand = if ($acc) { "$acc $sent" } else { $sent }
+                        if ($cand.Length -le 220) {
+                            $acc = $cand
+                        } else {
+                            if (-not $acc) {
+                                $cut = $sent.Substring(0, [Math]::Min(215, $sent.Length))
+                                $lastSp = $cut.LastIndexOf(' ')
+                                if ($lastSp -gt 40) { $cut = $cut.Substring(0, $lastSp) }
+                                $acc = $cut.TrimEnd(' ', ',', ';', ':', '.') + '.'
+                            }
+                            break
+                        }
+                    }
+                    if ($acc -and $acc -notmatch '[.!?]$') { $acc = "$acc." }
+                    $extractedStep = $acc.Trim()
+                }
+                $refUrl = ''
+                if ($fDesc -match '\[Reference\]\((https?://[^\)]+)\)') { $refUrl = $Matches[1] }
+                $isEnglishStep = ($extractedStep -and ($extractedStep -notmatch '[çğıöşüÇĞİÖŞÜ]') -and ($extractedStep -match '\b(the|and|for|with|select|click|open|navigate|ensure|create|enable|disable|remove|configure)\b'))
+
+                if ($extractedStep -and $extractedStep.Length -gt 12 -and -not $isEnglishStep) {
+                    $remTr = "$portalName üzerinden uygulayın: $extractedStep Pilot gruba Denetim (Report-only) kipinde uygulayıp doğruladıktan sonra Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: $requiredRole]"
+                } else {
+                    $refSuffixTr = if ($refUrl) { " Referans: $refUrl" } else { '' }
+                    $remTr = "1. $portalName üzerinden '$fTitle' yapılandırmasını denetleyin. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/denetim günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin.$refSuffixTr [En Az Ayrıcalıklı Rol: $requiredRole]"
+                }
+                if ($extractedStep -and $extractedStep.Length -gt 12) {
+                    $remEn = "Apply in $portalName`: $extractedStep Roll out in Report-only mode to a pilot group, verify sign-in/audit logs, then switch to Enforce. [Least-Privilege Role: $requiredRole]"
+                } else {
+                    $refSuffixEn = if ($refUrl) { " Ref: $refUrl" } else { '' }
+                    $remEn = "1. Review '$fTitle' in $portalName. 2. Apply the change to a pilot group in Report-only mode and verify sign-in/audit logs. 3. Enforce incrementally after impact validation.$refSuffixEn [Least-Privilege Role: $requiredRole]"
+                }
             }
             $remLocalized = if ($Language -eq 'tr') { $remTr } else { $remEn }
         }

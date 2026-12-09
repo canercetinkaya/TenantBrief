@@ -1624,11 +1624,11 @@
     "Source": "machine"
   },
   "ZeroTrust|21844": {
-    "Title": "Block legacy Azure AD PowerShell module",
-    "Desc": "Tehdit aktörleri, modern kimlik doğrulama, Koşullu Erişim uygulaması veya gelişmiş denetim kaydını desteklemeyen Azure AD PowerShell modülü (AzureAD ve AzureADPreview) gibi eski yönetim arayüzlerini sıklıkla hedef alır. Bu modüllerin sürekli kullanımı, ortamı zayıf kimlik doğrulama, güvenlik kontrollerinin aşılması ve idari işlemlere eksik görünürlük gibi risklere maruz bırakır. Saldırganlar bu zayıflıkları kullanarak yetkisiz erişim elde edebilir, ayrıcalıkları yükseltebilir ve kötü niyetli değişiklikler yapabilir.  \r\n\r\nAzure AD PowerShell modülünü engelleyin (appID: 00001111-aaaa-2222-bbbb-3333cccc4444) ve Microsoft Graph PowerShell veya Microsoft Entra PowerShell kullanımını zorunlu kılarak yalnızca güvenli, desteklenen ve denetlenebilir yönetim kanallarının mevcut olmasını sağlayın; bu da saldırı zincirindeki kritik boşlukları kapatır.  \r\n\r\n**Düzeltme işlemi** \r\n\r\n- [Uygulama için kullanıcı oturum açmayı devre dışı bırak](https://learn.microsoft.com/entra/identity/enterprise-apps/disable-user-sign-in-portal?wt.mc_id",
+    "Title": "Eski Azure AD PowerShell modülüne erişim engellenmelidir",
+    "Desc": "",
     "Remediation": "",
-    "Reviewed": false,
-    "Source": "machine"
+    "Reviewed": true,
+    "Source": "human"
   },
   "ZeroTrust|26880": {
     "Title": "Azure Front Door WAF'ta Body Inspection Talebi etkindir",
@@ -2702,11 +2702,11 @@
     "Source": "machine"
   },
   "CISA SCuBA|SCUBA-MS.AAD.7.5v1": {
-    "Title": "Provisioning users to highly privileged roles yapılmaması zorunludur: occur outside — a PAM system.",
+    "Title": "Yüksek ayrıcalıklı rollere kullanıcı ataması PIM/PAM sistemi dışında yapılmamalıdır",
     "Desc": "",
     "Remediation": "",
-    "Reviewed": false,
-    "Source": "machine"
+    "Reviewed": true,
+    "Source": "human"
   },
   "CISA SCuBA|SCUBA-MS.AAD.7.6v1": {
     "Title": "Genel Yönetici rol etkinleştirmesi için onay iş akışı zorunlu kıl",
@@ -3640,11 +3640,11 @@
     "Source": "machine"
   },
   "Maester|MT.1110": {
-    "Title": "Olmamalı: catalog önerilir: contain resources without any associated access packages.",
+    "Title": "Erişim paketine (access package) bağlı olmayan kaynaklar katalogda tutulmamalıdır",
     "Desc": "",
     "Remediation": "",
-    "Reviewed": false,
-    "Source": "machine"
+    "Reviewed": true,
+    "Source": "human"
   },
   "Maester|MT.1123": {
     "Title": "Şu yapılandırmanın etkin olduğunu doğrulayın: BitLocker full disk encryption yapılandırılmış",
@@ -3731,11 +3731,11 @@
     "Source": "machine"
   },
   "Maester|MT.1184": {
-    "Title": "Koşullu Erişim politikası without any target resources .",
+    "Title": "Hedef kaynağı tanımlanmamış Koşullu Erişim politikası bulunmamalıdır",
     "Desc": "",
     "Remediation": "",
-    "Reviewed": false,
-    "Source": "machine"
+    "Reviewed": true,
+    "Source": "human"
   },
   "Maester|MT.1185": {
     "Title": "Engelle: legacy MSOnline (MSOL) PowerShell module.",
@@ -4130,11 +4130,11 @@
     "Source": "machine"
   },
   "Maester|MT.1120": {
-    "Title": "AI agents yapılmaması önerilir: use MCP server tools without review.",
+    "Title": "Yapay zekâ ajanları güvenlik gözden geçirmesi yapılmadan MCP sunucu araçlarını kullanmamalıdır",
     "Desc": "",
     "Remediation": "",
-    "Reviewed": false,
-    "Source": "machine"
+    "Reviewed": true,
+    "Source": "human"
   },
   "Maester|MT.1121": {
     "Title": "AI agents with generative orchestration önerilir: have custom instructions.",
@@ -5531,6 +5531,370 @@
   },
   "CIS M365|CIS.M365.8.5.9": {
     "Title": "Toplantı kaydı varsayılan olarak kapalı olmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.1.1.4": {
+    "Title": "Yönetici hesapları daraltılmış uygulama kapsamına sahip (kimlik odaklı) lisanslar kullanmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.2.1.14": {
+    "Title": "Gelen istenmeyen posta önleme politikalarında izin verilen etki alanı bulunmamalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.2.4.2": {
+    "Title": "Öncelikli hesaplara (Priority accounts) Katı Koruma (Strict protection) hazır güvenlik politikası uygulanmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.1.3.1": {
+    "Title": "Standart kullanıcıların güvenlik grubu oluşturması engellenmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.1.5.4": {
+    "Title": "Uygulama parolalarının (client secret) geçerlilik süresi 180 günü aşmamalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.1.5.6": {
+    "Title": "Uygulama sertifikalarının azami geçerlilik süresi 180 günü aşmamalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.2.2.3": {
+    "Title": "Eski kimlik doğrulamayı engelleyen Koşullu Erişim politikaları etkinleştirilmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.2.2.6": {
+    "Title": "Microsoft Entra ID Protection kullanıcı riski politikaları etkinleştirilmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.5.2.2.7": {
+    "Title": "Microsoft Entra ID Protection oturum açma riski politikaları etkinleştirilmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.6.2.2": {
+    "Title": "Posta aktarım kuralları (mail transport rules) belirli etki alanlarını güvenlik filtresinden muaf tutmamalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.8.1.2": {
+    "Title": "Kullanıcıların Microsoft Teams kanal e-posta adresine ileti göndermesi engellenmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.8.5.1": {
+    "Title": "Anonim kullanıcıların Microsoft Teams toplantılarına katılması engellenmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.8.5.2": {
+    "Title": "Anonim kullanıcıların ve telefonla katılanların toplantıyı başlatması engellenmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.8.5.5": {
+    "Title": "Toplantı sohbetinde anonim kullanıcılara izin verilmemelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.8.5.6": {
+    "Title": "Toplantılarda yalnızca düzenleyicilerin ve yardımcı düzenleyicilerin sunum yapması sağlanmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.8.5.7": {
+    "Title": "Harici katılımcıların ekran denetimi vermesi veya istemesi engellenmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.9.1.1": {
+    "Title": "Microsoft Fabric ortamına misafir erişimi sınırlandırılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.9.1.10": {
+    "Title": "Hizmet sorumlularının Microsoft Fabric genel API erişimi sınırlandırılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.9.1.11": {
+    "Title": "Microsoft Fabric içinde hizmet sorumlusu profilleri sınırlandırılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.9.1.12": {
+    "Title": "Hizmet sorumlularının Microsoft Fabric küresel API erişimi sınırlandırılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.9.1.2": {
+    "Title": "Microsoft Fabric üzerinden harici misafir davetleri sınırlandırılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.9.1.3": {
+    "Title": "Misafirlerin Microsoft Fabric içeriklerini taraması sınırlandırılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.9.1.4": {
+    "Title": "Microsoft Fabric raporlarının herkese açık yayımlanması sınırlandırılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.9.1.5": {
+    "Title": "Microsoft Fabric içinde R ve Python görselleri devre dışı bırakılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.9.1.6": {
+    "Title": "Microsoft Fabric içerikleri için hassasiyet etiketleri etkinleştirilmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.9.1.7": {
+    "Title": "Kuruluş geneli Microsoft Fabric paylaşım bağlantıları sınırlandırılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.9.1.8": {
+    "Title": "Anlamsal modellerin (semantic models) harici paylaşımı sınırlandırılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "CIS M365|CIS.M365.9.1.9": {
+    "Title": "Microsoft Fabric veri kümeleri için ResourceKey kimlik doğrulaması engellenmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|MT.1024.adminMFAV2": {
+    "Title": "Yönetici rolleri için çok faktörlü kimlik doğrulama (MFA) zorunlu kılınmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|MT.1024.blockLegacyAuthentication": {
+    "Title": "Eski kimlik doğrulamayı engelleyen Koşullu Erişim politikası etkinleştirilmelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|MT.1024.mfaRegistrationV2": {
+    "Title": "Tüm kullanıcıların çok faktörlü kimlik doğrulama (MFA) kaydını tamamlaması sağlanmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|MT.1228": {
+    "Title": "iOS uyumluluk politikası jailbreak yapılmış cihazları engellemelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|MT.1229": {
+    "Title": "iOS uyumluluk politikası güçlü cihaz parolası zorunlu kılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|MT.1230": {
+    "Title": "iOS uyumluluk politikası asgari işletim sistemi sürümü zorunlu kılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|MT.1231": {
+    "Title": "iOS uyumluluk politikası Microsoft Defender cihaz risk puanı seviyesi zorunlu kılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|MT.1232": {
+    "Title": "Android uyumluluk politikası root yetkisi açılmış cihazları engellemelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|MT.1233": {
+    "Title": "Android uyumluluk politikası güçlü cihaz parolası zorunlu kılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|MT.1234": {
+    "Title": "Android uyumluluk politikası güncel güvenlik yaması düzeyi zorunlu kılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|MT.1235": {
+    "Title": "Android uyumluluk politikası cihaz tehdit koruması (Defender) zorunlu kılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|MT.1236": {
+    "Title": "Android uyumluluk politikası USB hata ayıklamayı (USB debugging) engellemelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|MT.1238": {
+    "Title": "iOS uygulama koruma politikası güçlü uygulama PIN'i zorunlu kılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|MT.1239": {
+    "Title": "iOS uygulama koruma politikası kurumsal verileri yönetilen uygulamalar içinde tutmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|MT.1240": {
+    "Title": "iOS uygulama koruma politikası kurumsal verileri şifrelemelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|MT.1241": {
+    "Title": "iOS uygulama koruma politikası asgari işletim sistemi ve uygulama sürümü zorunlu kılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|MT.1242": {
+    "Title": "iOS uygulama koruma politikası kurumsal verilere çevrimdışı erişimi sınırlandırmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|MT.1244": {
+    "Title": "Android uygulama koruma politikası güçlü uygulama PIN'i zorunlu kılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|MT.1245": {
+    "Title": "Android uygulama koruma politikası kurumsal verileri yönetilen uygulamalar içinde tutmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|MT.1246": {
+    "Title": "Android uygulama koruma politikası kurumsal verileri şifrelemelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|MT.1247": {
+    "Title": "Android uygulama koruma politikası asgari işletim sistemi ve uygulama sürümü zorunlu kılmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|MT.1248": {
+    "Title": "Android uygulama koruma politikası kurumsal verilere çevrimdışı erişimi sınırlandırmalıdır",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|MT.1250": {
+    "Title": "Android uygulama koruma politikası kurumsal verilerin ekran görüntüsünün alınmasını engellemelidir",
+    "Desc": "",
+    "Remediation": "",
+    "Reviewed": true,
+    "Source": "human"
+  },
+  "Maester|MT.1251": {
+    "Title": "Android uygulama koruma politikası Play Integrity cihaz doğrulaması zorunlu kılmalıdır",
     "Desc": "",
     "Remediation": "",
     "Reviewed": true,
