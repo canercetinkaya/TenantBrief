@@ -63,6 +63,24 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+# Support both direct script invocation (.\setup.ps1 -WhatIf) and Invoke-Expression (irm ... | iex) where $PSCmdlet is not populated
+$psCmdletVar = Get-Variable -Name 'PSCmdlet' -ErrorAction SilentlyContinue
+$hasPSCmdlet = ($null -ne $psCmdletVar -and $null -ne $psCmdletVar.Value)
+$whatIfVar   = Get-Variable -Name 'WhatIfPreference' -ErrorAction SilentlyContinue
+$isWhatIf    = [bool](
+    ($hasPSCmdlet -and $psCmdletVar.Value.MyInvocation.BoundParameters.ContainsKey('WhatIf') -and [bool]$psCmdletVar.Value.MyInvocation.BoundParameters['WhatIf']) -or
+    ($whatIfVar -and [bool]$whatIfVar.Value)
+)
+$shouldProceed = {
+    param([string]$Target, [string]$Action)
+    if ($hasPSCmdlet) { return $psCmdletVar.Value.ShouldProcess($Target, $Action) }
+    if ($isWhatIf) {
+        Write-Information -MessageData "What if: Performing the operation `"$Action`" on target `"$Target`"." -InformationAction Continue
+        return $false
+    }
+    return $true
+}
+
 Write-Information -MessageData '========================================================================' -InformationAction Continue
 Write-Information -MessageData '  TenantBrief - Guided Setup & Multi-Engine M365 Assessment Bootstrap   ' -InformationAction Continue
 Write-Information -MessageData '  Read-only assessment | Local install (outside OneDrive) | Zero-git    ' -InformationAction Continue
@@ -84,7 +102,7 @@ if (-not $pwshPath) {
     if (-not $winget) {
         throw 'PowerShell 7 (pwsh) is required and winget was not found. Install PowerShell 7 from https://aka.ms/powershell, open a new terminal, and re-run setup.ps1.'
     }
-    if ($PSCmdlet.ShouldProcess('Microsoft.PowerShell (PowerShell 7)', 'Install via winget')) {
+    if (& $shouldProceed 'Microsoft.PowerShell (PowerShell 7)' 'Install via winget') {
         Write-Information -MessageData '           PowerShell 7 not found. Installing automatically via winget...' -InformationAction Continue
         & winget install --id Microsoft.PowerShell -e --source winget --accept-package-agreements --accept-source-agreements
         $defaultPwsh = Join-Path $env:ProgramFiles 'PowerShell\7\pwsh.exe'
@@ -103,7 +121,7 @@ if (-not $pwshPath) {
 Write-Information -MessageData "[Step 2/5] Installing/updating TenantBrief ($Branch) locally (outside OneDrive)..." -InformationAction Continue
 $zipUrl = "https://github.com/canercetinkaya/TenantBrief/archive/refs/heads/$Branch.zip"
 $psModulePathUpdated = $false
-if ($PSCmdlet.ShouldProcess($InstallPath, "Download and install TenantBrief ($Branch) from GitHub")) {
+if (& $shouldProceed $InstallPath "Download and install TenantBrief ($Branch) from GitHub") {
     $parentDir = Split-Path -Path $InstallPath -Parent
     if ($parentDir -and -not (Test-Path -LiteralPath $parentDir)) {
         $null = New-Item -ItemType Directory -Path $parentDir -Force
@@ -154,7 +172,7 @@ if ($PSCmdlet.ShouldProcess($InstallPath, "Download and install TenantBrief ($Br
     # Clean legacy OneDrive/Documents copy of TenantBrief so older versions cannot shadow the local install
     $legacyDocsMod = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'PowerShell\Modules\TenantBrief'
     if ($legacyDocsMod -and ($legacyDocsMod -ne $InstallPath) -and (Test-Path -LiteralPath $legacyDocsMod)) {
-        if ($PSCmdlet.ShouldProcess($legacyDocsMod, 'Remove legacy TenantBrief copy from Documents/OneDrive')) {
+        if (& $shouldProceed $legacyDocsMod 'Remove legacy TenantBrief copy from Documents/OneDrive') {
             try {
                 Remove-Item -LiteralPath $legacyDocsMod -Recurse -Force -ErrorAction Stop
                 Write-Information -MessageData "           OK: Removed legacy copy from '$legacyDocsMod'" -InformationAction Continue
@@ -172,7 +190,7 @@ $hasLockedDll = $false
 if (-not $SkipPrerequisites -and $pwshPath) {
     Write-Information -MessageData '[Step 3/5] Aligning all M365 security engines & pinned Graph/EXO versions in an isolated PowerShell 7 session...' -InformationAction Continue
     $coreSwitch = if ($CoreOnly) { '-CoreOnly' } else { '' }
-    $whatIfSwitch = if ($WhatIfPreference) { '-WhatIf' } else { '' }
+    $whatIfSwitch = if ($isWhatIf) { '-WhatIf' } else { '' }
     $bootstrapCmd = @"
 Import-Module '$escapedPsd1' -Force
 `$res = @(Install-TenantBriefPrerequisites -CleanGraphConflicts $coreSwitch $whatIfSwitch)
@@ -180,7 +198,7 @@ Import-Module '$escapedPsd1' -Force
 Test-TenantBriefPrerequisites | Format-Table Category, Name, Status, InstalledVersion, Details -AutoSize
 if (@(`$res | Where-Object { `$_.Action -eq 'Locked' }).Count -gt 0) { exit 42 }
 "@
-    if ($PSCmdlet.ShouldProcess('PowerShell 7 isolated session', 'Run Install-TenantBriefPrerequisites -CleanGraphConflicts')) {
+    if (& $shouldProceed 'PowerShell 7 isolated session' 'Run Install-TenantBriefPrerequisites -CleanGraphConflicts') {
         & $pwshPath -NoProfile -ExecutionPolicy Bypass -Command $bootstrapCmd
         if ($LASTEXITCODE -eq 42) {
             $hasLockedDll = $true
@@ -200,7 +218,7 @@ if ($hasLockedDll) {
 }
 
 # [4/5 & 5/5] Safe opt-in assessment runner (Enter = No, explicit target tenant & App Registration consent)
-$isInteractive = [Environment]::UserInteractive -and -not $env:CI -and -not $WhatIfPreference
+$isInteractive = [Environment]::UserInteractive -and -not $env:CI -and -not $isWhatIf
 $appCfgPath = Join-Path $HOME '.tenantbrief\app-auth.json'
 $hasAppAuth = Test-Path -LiteralPath $appCfgPath
 $targetTenantLabel = 'Not selected yet (will prompt during sign-in)'
@@ -230,7 +248,7 @@ if (-not $InstallOnly -and $pwshPath) {
     }
 }
 
-if ($shouldRunNow -and $PSCmdlet.ShouldProcess($targetTenantLabel, 'Connect and run full TenantBrief assessment')) {
+if ($shouldRunNow -and (& $shouldProceed $targetTenantLabel 'Connect and run full TenantBrief assessment')) {
     $useAppAuth = $hasAppAuth
     $approveAppRegistration = $false
     if (-not $hasAppAuth -and $isInteractive) {
