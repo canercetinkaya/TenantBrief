@@ -105,29 +105,10 @@ function Install-TenantBriefPrerequisites {
     & $installOrUpdate 'ZeroTrustAssessment' '3.1.0' ''
     & $installOrUpdate 'ExchangeOnlineManagement' '3.11.0' ''
 
-    # 2. Align Microsoft.Graph.Authentication with the exact version pinned by ZeroTrustAssessment
+    # 2. Ensure the exact Microsoft.Graph.Authentication version pinned by ZeroTrustAssessment is installed
     $pinInfo = Get-TenantBriefPinnedGraphVersion
     if (-not [string]::IsNullOrWhiteSpace($pinInfo.RequiredGraphVersion)) {
         & $installOrUpdate 'Microsoft.Graph.Authentication' '' $pinInfo.RequiredGraphVersion
-
-        if ($CleanGraphConflicts) {
-            $allGraph = @(Get-Module -ListAvailable -Name 'Microsoft.Graph.Authentication' -ErrorAction SilentlyContinue)
-            foreach ($gm in $allGraph) {
-                if ($gm.Version.ToString() -ne $pinInfo.RequiredGraphVersion -and $gm.ModuleBase -like "$($env:USERPROFILE)*") {
-                    if ($PSCmdlet.ShouldProcess($gm.ModuleBase, "Remove conflicting Microsoft.Graph.Authentication v$($gm.Version) (keep pinned v$($pinInfo.RequiredGraphVersion))")) {
-                        try {
-                            Remove-Item -LiteralPath $gm.ModuleBase -Recurse -Force -ErrorAction Stop
-                            $actions.Add([PSCustomObject]@{ Component = "Microsoft.Graph.Authentication v$($gm.Version)"; Action = 'Removed'; Status = 'Cleaned'; Details = "Aligned to v$($pinInfo.RequiredGraphVersion)" })
-                        } catch {
-                            Write-Warning "[TenantBrief] Could not remove '$($gm.ModuleBase)' (close other PowerShell windows holding the DLL): $($_.Exception.Message)"
-                            $actions.Add([PSCustomObject]@{ Component = "Microsoft.Graph.Authentication v$($gm.Version)"; Action = 'Locked'; Status = 'Warning'; Details = $_.Exception.Message })
-                        }
-                    } else {
-                        $actions.Add([PSCustomObject]@{ Component = "Microsoft.Graph.Authentication v$($gm.Version)"; Action = 'WhatIf'; Status = 'Planned'; Details = "Would remove to align with v$($pinInfo.RequiredGraphVersion)" })
-                    }
-                }
-            }
-        }
     }
 
     # 3. Full 5-stage optional engines (unless -CoreOnly)
@@ -188,6 +169,26 @@ function Install-TenantBriefPrerequisites {
             }
         } elseif ($opaExe -and (Test-Path -LiteralPath $opaExe)) {
             $actions.Add([PSCustomObject]@{ Component = 'ScubaGear OPA'; Action = 'Skipped'; Status = 'Ready'; Details = 'OPA executable present' })
+        }
+    }
+
+    # 4. Final Graph conflict cleanup AFTER all optional engines (e.g. Maester 3.0) finish installing dependencies
+    if ($CleanGraphConflicts -and -not [string]::IsNullOrWhiteSpace($pinInfo.RequiredGraphVersion)) {
+        $allGraph = @(Get-Module -ListAvailable -Name 'Microsoft.Graph.Authentication' -ErrorAction SilentlyContinue)
+        foreach ($gm in $allGraph) {
+            if ($gm.Version.ToString() -ne $pinInfo.RequiredGraphVersion -and $gm.ModuleBase -like "$($env:USERPROFILE)*") {
+                if ($PSCmdlet.ShouldProcess($gm.ModuleBase, "Remove conflicting Microsoft.Graph.Authentication v$($gm.Version) (keep pinned v$($pinInfo.RequiredGraphVersion))")) {
+                    try {
+                        Remove-Item -LiteralPath $gm.ModuleBase -Recurse -Force -ErrorAction Stop
+                        $actions.Add([PSCustomObject]@{ Component = "Microsoft.Graph.Authentication v$($gm.Version)"; Action = 'Removed'; Status = 'Cleaned'; Details = "Aligned to v$($pinInfo.RequiredGraphVersion)" })
+                    } catch {
+                        Write-Warning "[TenantBrief] Could not remove '$($gm.ModuleBase)' (close other PowerShell windows holding the DLL): $($_.Exception.Message)"
+                        $actions.Add([PSCustomObject]@{ Component = "Microsoft.Graph.Authentication v$($gm.Version)"; Action = 'Locked'; Status = 'Warning'; Details = $_.Exception.Message })
+                    }
+                } else {
+                    $actions.Add([PSCustomObject]@{ Component = "Microsoft.Graph.Authentication v$($gm.Version)"; Action = 'WhatIf'; Status = 'Planned'; Details = "Would remove to align with v$($pinInfo.RequiredGraphVersion)" })
+                }
+            }
         }
     }
 
