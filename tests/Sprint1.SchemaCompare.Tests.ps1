@@ -44,7 +44,7 @@ Describe 'S1.7 / V2.2 - Report Schema v2 (with Critical & UserImpact) & Compare-
 
             [PSCustomObject]@{
                 Results = @(
-                    [PSCustomObject]@{ Control = '104'; Name = 'High Confidence Phish'; Area = 'MDO'; Result = '0'; ChiValue = 100; FailRecommendation = 'Fix'; Importance = 'Critical' }
+                    [PSCustomObject]@{ Control = '104'; Name = 'High Confidence Phish'; Area = 'MDO'; Result = '3'; ChiValue = 100; FailRecommendation = 'Fix'; Importance = 'Critical' }
                 )
             } | ConvertTo-Json -Depth 6 | Set-Content -Path $rawOrca -Encoding UTF8
 

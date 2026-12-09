@@ -4,7 +4,7 @@ BeforeAll {
 }
 
 Describe 'S1.2 - Crosswalk-Only Correlation, SourceStatuses, StatusConflict & Framework Score Invariance' {
-    It 'correlates 4 legacy auth controls across 3 engines via control-crosswalk.json despite completely different titles' {
+    It 'merges equivalent legacy auth outcomes but separates scoped Maester tests' {
         InModuleScope TenantBrief {
             $incoming = @(
                 [PSCustomObject]@{ TestId = '21796'; TestTitle = 'Block legacy authentication policies are configured'; TestStatus = 'Passed'; TestRisk = 'High'; TestPillar = 'Identity'; TestCategory = 'Authentication' },
@@ -13,10 +13,12 @@ Describe 'S1.2 - Crosswalk-Only Correlation, SourceStatuses, StatusConflict & Fr
                 [PSCustomObject]@{ TestId = 'MT.1010'; TestTitle = 'At least one Conditional Access policy is configured to block legacy authentication for Exchange ActiveSync.'; TestStatus = 'Passed'; TestRisk = 'High'; TestPillar = 'Maester (EIDSCA / CIS)'; TestSource = 'Maester'; TestCategory = 'Conditional Access' }
             )
             $r = @(New-TenantBriefCorrelatedTests -Tests $incoming)
-            $r.Count | Should -Be 1
+            $r.Count | Should -Be 3
             $r[0].CanonicalId | Should -Be 'TB-ID-LEGACY-AUTH'
-            @($r[0].CorrelatedIds).Count | Should -Be 4
-            @($r[0].TestSources).Count | Should -Be 3
+            @($r[0].CorrelatedIds).Count | Should -Be 2
+            @($r[0].TestSources).Count | Should -Be 2
+            $r[1].ControlFamilyId | Should -Be 'TB-ID-LEGACY-AUTH'
+            $r[2].ControlFamilyId | Should -Be 'TB-ID-LEGACY-AUTH'
             $r[0].TestStatus | Should -Be 'Failed'
             $r[0].StatusConflict | Should -BeTrue
             $r[0].SourceStatuses['ZeroTrust'] | Should -Be 'Passed'

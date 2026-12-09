@@ -24,7 +24,8 @@ Describe 'S2.3 - AutoFixDependencies Safety Guard (Zero Unrequested Local Machin
 
                 Should -Invoke Remove-Item -Times 0 -Exactly
                 @($diag | Where-Object { $_.Component -eq 'ScubaGear' -and $_.Message -match 'AutoFixDependencies|Install-Module' }).Count | Should -BeGreaterOrEqual 1
-                @($diag | Where-Object { $_.Component -eq 'ORCA' -and $_.Message -match 'AutoFixDependencies|Install-Module' }).Count | Should -BeGreaterOrEqual 1
+                Should -Invoke Get-Module -ParameterFilter { $Name -contains 'ORCA' } -Times 0 -Exactly
+                (Get-Command Invoke-TenantBriefAssessment).Parameters.ContainsKey('RunLiveOrca') | Should -BeTrue
             }
         } finally {
             Remove-Item -Path $tmpDir -Recurse -Force -ErrorAction SilentlyContinue

@@ -144,6 +144,9 @@
             }
 
             if ($pbMatch) {
+                if ($pbMatch.PSObject.Properties['requiredRole'] -and -not [string]::IsNullOrWhiteSpace([string]$pbMatch.requiredRole)) {
+                    $requiredRole = [string]$pbMatch.requiredRole
+                }
                 $remTr = if ($pbMatch.PSObject.Properties['tr'] -and $pbMatch.tr) { "$($pbMatch.tr) [En Az Ayrıcalıklı Rol: $requiredRole]" } else { '' }
                 $remEn = if ($pbMatch.PSObject.Properties['en'] -and $pbMatch.en) { "$($pbMatch.en) [Least-Privilege Role: $requiredRole]" } else { $remTr }
             } elseif ($Language -eq 'tr' -and $trEntry -and $trEntry.PSObject.Properties['Remediation'] -and -not [string]::IsNullOrWhiteSpace([string]$trEntry.Remediation)) {
@@ -200,6 +203,7 @@
 
         $minLicRaw = Get-TenantBriefPropertyValue -Object $t -Name 'TestMinimumLicense'
         $minLicStr = if ($minLicRaw -is [System.Array]) { ($minLicRaw -join ', ') } else { [string]$minLicRaw }
+        if ($Language -eq 'tr' -and $minLicStr -eq 'Unverified') { $minLicStr = 'Doğrulanmadı' }
         $implCostRaw = Get-TenantBriefPropertyValue -Object $t -Name 'TestImplementationCost'
         $sfiRaw      = Get-TenantBriefPropertyValue -Object $t -Name 'TestSfiPillar'
         $riskRaw     = Get-TenantBriefPropertyValue -Object $t -Name 'TestRisk'
@@ -231,6 +235,7 @@
             $srcStatusesRaw = [ordered]@{}
             foreach ($s in $sourceList) { if ($s) { $srcStatusesRaw[$s] = $statusRaw } }
         }
+        $sourceObservations = @(Get-TenantBriefPropertyValue -Object $t -Name 'SourceObservations' | Where-Object { $null -ne $_ })
         $conflictRaw = [bool](Get-TenantBriefPropertyValue -Object $t -Name 'StatusConflict')
 
         $riskFinal = if ($riskRaw) { [string]$riskRaw } else { 'Low' }
@@ -240,6 +245,7 @@
         [PSCustomObject]@{
             Id                 = $tid
             CanonicalId        = $canonicalRaw
+            ControlFamilyId    = [string](Get-TenantBriefPropertyValue -Object $t -Name 'ControlFamilyId')
             CorrelatedIds      = @($corrList)
             Pillar             = $canonicalPrimary
             PrimaryPillar      = $canonicalPrimary
@@ -249,6 +255,7 @@
             Source             = $sourceStr
             Sources            = @($sourceList)
             SourceStatuses     = $srcStatusesRaw
+            SourceObservations = $sourceObservations
             StatusConflict     = $conflictRaw
             Category           = if ($catRaw) { $catRaw } else { 'General' }
             SfiPillar          = if ($sfiRaw) { [string]$sfiRaw } else { '' }

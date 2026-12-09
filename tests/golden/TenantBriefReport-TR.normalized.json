@@ -227,10 +227,10 @@
     {
       "Phase": "0–30 Gün (Kritik / Quick Wins)",
       "Count": 5,
-      "Focus": "Anti-Phishing (1) · Authentication (1) · Entra / M365 Baseline (1)",
+      "Focus": "AAD (1) · Anti-Phishing (1) · Entra / M365 Baseline (1)",
       "FindingIds": [
         "ORCA-108",
-        "MT.1007",
+        "SCUBA-MS.AAD.3.2v1",
         "MT.1002",
         "MT.1006",
         "SCUBA-MS.SECURITYSUITE.1.1v1"
@@ -259,12 +259,13 @@
   ],
   "Findings": [
     {
-      "Id": "MT.1007",
+      "Id": "SCUBA-MS.AAD.3.2v1",
       "CanonicalId": "TB-ID-MFA-ALL-USERS",
+      "ControlFamilyId": "",
       "CorrelatedIds": [
-        "MT.1007",
+        "SCUBA-MS.AAD.3.2v1",
         "SCUBA-MS.AAD.3.2v2",
-        "SCUBA-MS.AAD.3.2v1"
+        "MT.1007"
       ],
       "Pillar": "Identity",
       "PrimaryPillar": "Identity",
@@ -272,31 +273,84 @@
       "DomainPillars": [
         "Identity"
       ],
-      "EngineLabel": "Identity, CISA SCuBA",
-      "Source": "ZeroTrust, CISA SCuBA",
+      "EngineLabel": "CISA SCuBA, Identity",
+      "Source": "CISA SCuBA, ZeroTrust",
       "Sources": [
-        "ZeroTrust",
-        "CISA SCuBA"
+        "CISA SCuBA",
+        "ZeroTrust"
       ],
       "SourceStatuses": {
-        "ZeroTrust": "Passed",
-        "CISA SCuBA": "Failed"
+        "CISA SCuBA": "Failed",
+        "ZeroTrust": "Passed"
       },
+      "SourceObservations": [
+        {
+          "Id": "SCUBA-MS.AAD.3.2v1",
+          "Source": "CISA SCuBA",
+          "Status": "Failed",
+          "Risk": "High",
+          "EngineVersion": "",
+          "Scope": "",
+          "Title": "Alternative methods shall be used for MFA where phishing-resistant MFA is not feasible.",
+          "Category": "AAD",
+          "SfiPillar": "CISA SCuBA",
+          "ImplementationCost": "Medium",
+          "MinimumLicense": "Entra ID P1",
+          "SkippedReason": "",
+          "Result": "Conditional Access policy requiring MFA for all users is not enforced.",
+          "Impact": "High",
+          "Description": "Alternative methods shall be used for MFA where phishing-resistant MFA is not feasible."
+        },
+        {
+          "Id": "SCUBA-MS.AAD.3.2v2",
+          "Source": "CISA SCuBA",
+          "Status": "Failed",
+          "Risk": "High",
+          "EngineVersion": "",
+          "Scope": "",
+          "Title": "Ensure MFA is enforced for all users",
+          "Category": "AAD",
+          "SfiPillar": "CISA SCuBA",
+          "ImplementationCost": "",
+          "MinimumLicense": "",
+          "SkippedReason": "",
+          "Result": "Policy exists but excludes 3 guest accounts.",
+          "Impact": "High",
+          "Description": "Guest exclusions weaken the baseline."
+        },
+        {
+          "Id": "MT.1007",
+          "Source": "ZeroTrust",
+          "Status": "Passed",
+          "Risk": "High",
+          "EngineVersion": "",
+          "Scope": "",
+          "Title": "Ensure MFA is enforced for all users",
+          "Category": "Authentication",
+          "SfiPillar": "Identity",
+          "ImplementationCost": "Low",
+          "MinimumLicense": "ENTRA_PREMIUM_P1",
+          "SkippedReason": "",
+          "Result": "Conditional Access policy requires MFA for all users.",
+          "Impact": "High",
+          "Description": "MFA blocks credential stuffing and password spray attacks."
+        }
+      ],
       "StatusConflict": true,
-      "Category": "Authentication",
-      "SfiPillar": "Identity",
-      "ImplementationCost": "Low",
-      "MinimumLicense": "ENTRA_PREMIUM_P1",
+      "Category": "AAD",
+      "SfiPillar": "CISA SCuBA",
+      "ImplementationCost": "Medium",
+      "MinimumLicense": "Entra ID P1",
       "RequiredRole": "Conditional Access Administrator / Security Administrator",
       "AdminPortal": "Microsoft Entra yönetim merkezi (entra.microsoft.com)",
       "Status": "Failed",
       "Risk": "High",
-      "PriorityScore": 89,
+      "PriorityScore": 84,
       "Title": "Tüm kullanıcılar için MFA zorunlu kıl",
-      "FrameworkRef": "Microsoft Zero Trust (Identity · MT.1007) + CISA SCuBA M365 Baseline (SCUBA-MS.AAD.3.2v2)",
-      "Result": "Conditional Access policy requires MFA for all users.",
+      "FrameworkRef": "CISA SCuBA M365 Baseline (SCUBA-MS.AAD.3.2v1) + Microsoft Zero Trust (Identity · SCUBA-MS.AAD.3.2v1)",
+      "Result": "Conditional Access policy requiring MFA for all users is not enforced.",
       "UserImpact": "Yüksek",
-      "Description": "MFA blocks credential stuffing and password spray attacks.",
+      "Description": "Alternative methods shall be used for MFA where oltalamaya dayanıklı MFA is not feasible.",
       "SkippedReason": "",
       "ErrorRemedy": "",
       "Remediation": "1. Entra yönetim merkezi > Koruma > Koşullu Erişim > Politikalar yolundan tüm kullanıcılar için (break-glass hariç) Tüm bulut uygulamaları hedefinde 'Çok faktörlü kimlik doğrulama gerektir' politikası tanımlayın. 2. Kullanıcıların MFA kayıt oranını Kimlik Doğrulama Yöntemleri > Etkinlik > Kullanıcı Kayıt Ayrıntıları ekranından doğrulayın. 3. Önce Denetim (Report-only) kipinde pilot gruba uygulayıp doğruladıktan sonra kademeli olarak tüm kullanıcılarda etkinleştirin. Kaynak: https://learn.microsoft.com/en-us/entra/identity/conditional-access/howto-conditional-access-policy-all-users-mfa [En Az Ayrıcalıklı Rol: Conditional Access Administrator / Security Administrator]",
@@ -306,6 +360,7 @@
     {
       "Id": "MT.1002",
       "CanonicalId": "TB-ID-APP-CREDENTIAL-POLICY",
+      "ControlFamilyId": "",
       "CorrelatedIds": [
         "MT.1002"
       ],
@@ -323,6 +378,25 @@
       "SourceStatuses": {
         "ZeroTrust": "Failed"
       },
+      "SourceObservations": [
+        {
+          "Id": "MT.1002",
+          "Source": "ZeroTrust",
+          "Status": "Failed",
+          "Risk": "High",
+          "EngineVersion": "",
+          "Scope": "",
+          "Title": "Ensure break-glass accounts are excluded and monitored",
+          "Category": "Privileged Access",
+          "SfiPillar": "Identity",
+          "ImplementationCost": "Low",
+          "MinimumLicense": "",
+          "SkippedReason": "",
+          "Result": "2 emergency access accounts are not monitored by alert rules.",
+          "Impact": "High",
+          "Description": "Unmonitored break-glass accounts are a common persistence path."
+        }
+      ],
       "StatusConflict": false,
       "Category": "Privileged Access",
       "SfiPillar": "Identity",
@@ -347,6 +421,7 @@
     {
       "Id": "MT.1003",
       "CanonicalId": "",
+      "ControlFamilyId": "",
       "CorrelatedIds": [
         "MT.1003"
       ],
@@ -364,6 +439,25 @@
       "SourceStatuses": {
         "ZeroTrust": "Failed"
       },
+      "SourceObservations": [
+        {
+          "Id": "MT.1003",
+          "Source": "ZeroTrust",
+          "Status": "Failed",
+          "Risk": "Medium",
+          "EngineVersion": "",
+          "Scope": "",
+          "Title": "Ensure phishing-resistant authentication is used for administrators",
+          "Category": "Authentication",
+          "SfiPillar": "Identity",
+          "ImplementationCost": "Medium",
+          "MinimumLicense": "ENTRA_PREMIUM_P2",
+          "SkippedReason": "",
+          "Result": "5 privileged users still register phishable methods.",
+          "Impact": "Medium",
+          "Description": "FIDO2 and passkeys remove OTP interception risk."
+        }
+      ],
       "StatusConflict": false,
       "Category": "Authentication",
       "SfiPillar": "Identity",
@@ -388,6 +482,7 @@
     {
       "Id": "MT.2001",
       "CanonicalId": "",
+      "ControlFamilyId": "",
       "CorrelatedIds": [
         "MT.2001"
       ],
@@ -405,6 +500,25 @@
       "SourceStatuses": {
         "ZeroTrust": "Investigate"
       },
+      "SourceObservations": [
+        {
+          "Id": "MT.2001",
+          "Source": "ZeroTrust",
+          "Status": "Investigate",
+          "Risk": "Medium",
+          "EngineVersion": "",
+          "Scope": "",
+          "Title": "Ensure device compliance policies cover all platforms",
+          "Category": "Compliance",
+          "SfiPillar": "Devices",
+          "ImplementationCost": "Medium",
+          "MinimumLicense": "INTUNE_A",
+          "SkippedReason": "",
+          "Result": "Linux compliance policy is not assigned to any group.",
+          "Impact": "Medium",
+          "Description": "Unassigned compliance policies leave endpoints unmanaged."
+        }
+      ],
       "StatusConflict": false,
       "Category": "Compliance",
       "SfiPillar": "Devices",
@@ -429,6 +543,7 @@
     {
       "Id": "MT.3001",
       "CanonicalId": "",
+      "ControlFamilyId": "",
       "CorrelatedIds": [
         "MT.3001"
       ],
@@ -446,6 +561,25 @@
       "SourceStatuses": {
         "ZeroTrust": "Passed"
       },
+      "SourceObservations": [
+        {
+          "Id": "MT.3001",
+          "Source": "ZeroTrust",
+          "Status": "Passed",
+          "Risk": "High",
+          "EngineVersion": "",
+          "Scope": "",
+          "Title": "Ensure legacy authentication protocols are blocked",
+          "Category": "Protocol",
+          "SfiPillar": "Network",
+          "ImplementationCost": "Low",
+          "MinimumLicense": "",
+          "SkippedReason": "",
+          "Result": "Legacy auth blocked by Conditional Access.",
+          "Impact": "High",
+          "Description": "Legacy protocols bypass MFA."
+        }
+      ],
       "StatusConflict": false,
       "Category": "Protocol",
       "SfiPillar": "Network",
@@ -470,6 +604,7 @@
     {
       "Id": "MT.4001",
       "CanonicalId": "",
+      "ControlFamilyId": "",
       "CorrelatedIds": [
         "MT.4001"
       ],
@@ -487,6 +622,25 @@
       "SourceStatuses": {
         "ZeroTrust": "Failed"
       },
+      "SourceObservations": [
+        {
+          "Id": "MT.4001",
+          "Source": "ZeroTrust",
+          "Status": "Failed",
+          "Risk": "Medium",
+          "EngineVersion": "",
+          "Scope": "",
+          "Title": "Ensure sensitivity labels are published to all users",
+          "Category": "Information Protection",
+          "SfiPillar": "Data",
+          "ImplementationCost": "Medium",
+          "MinimumLicense": "INFORMATION_PROTECTION_COMPLIANCE",
+          "SkippedReason": "",
+          "Result": "Label policy scoped to 60 of 120 users.",
+          "Impact": "Medium",
+          "Description": "Partial label rollout leaves data unclassified."
+        }
+      ],
       "StatusConflict": false,
       "Category": "Information Protection",
       "SfiPillar": "Data",
@@ -511,6 +665,7 @@
     {
       "Id": "MT.5001",
       "CanonicalId": "",
+      "ControlFamilyId": "",
       "CorrelatedIds": [
         "MT.5001"
       ],
@@ -528,6 +683,25 @@
       "SourceStatuses": {
         "ZeroTrust": "Passed"
       },
+      "SourceObservations": [
+        {
+          "Id": "MT.5001",
+          "Source": "ZeroTrust",
+          "Status": "Passed",
+          "Risk": "Medium",
+          "EngineVersion": "",
+          "Scope": "",
+          "Title": "Ensure Azure resources enforce HTTPS only",
+          "Category": "Network Security",
+          "SfiPillar": "Infrastructure",
+          "ImplementationCost": "Low",
+          "MinimumLicense": "",
+          "SkippedReason": "",
+          "Result": "All storage accounts enforce secure transfer.",
+          "Impact": "Medium",
+          "Description": "Plain HTTP exposes traffic to interception."
+        }
+      ],
       "StatusConflict": false,
       "Category": "Network Security",
       "SfiPillar": "Infrastructure",
@@ -552,6 +726,7 @@
     {
       "Id": "MT.6001",
       "CanonicalId": "",
+      "ControlFamilyId": "",
       "CorrelatedIds": [
         "MT.6001"
       ],
@@ -569,6 +744,25 @@
       "SourceStatuses": {
         "ZeroTrust": "Skipped"
       },
+      "SourceObservations": [
+        {
+          "Id": "MT.6001",
+          "Source": "ZeroTrust",
+          "Status": "Skipped",
+          "Risk": "High",
+          "EngineVersion": "",
+          "Scope": "",
+          "Title": "Ensure Microsoft Defender for Endpoint is onboarded",
+          "Category": "Endpoint Detection",
+          "SfiPillar": "SecOps",
+          "ImplementationCost": "High",
+          "MinimumLicense": "WINDEFATP",
+          "SkippedReason": "Required license WINDEFATP is not assigned to the tenant.",
+          "Result": "",
+          "Impact": "High",
+          "Description": "Without EDR, endpoint intrusions stay invisible."
+        }
+      ],
       "StatusConflict": false,
       "Category": "Endpoint Detection",
       "SfiPillar": "SecOps",
@@ -593,6 +787,7 @@
     {
       "Id": "MT.6002",
       "CanonicalId": "",
+      "ControlFamilyId": "",
       "CorrelatedIds": [
         "MT.6002"
       ],
@@ -610,6 +805,25 @@
       "SourceStatuses": {
         "ZeroTrust": "Failed"
       },
+      "SourceObservations": [
+        {
+          "Id": "MT.6002",
+          "Source": "ZeroTrust",
+          "Status": "Failed",
+          "Risk": "Low",
+          "EngineVersion": "",
+          "Scope": "",
+          "Title": "Ensure audit logs are retained for 180 days",
+          "Category": "Logging",
+          "SfiPillar": "SecOps",
+          "ImplementationCost": "Low",
+          "MinimumLicense": "",
+          "SkippedReason": "",
+          "Result": "Audit retention set to 90 days.",
+          "Impact": "Low",
+          "Description": "Short retention limits post-incident forensics."
+        }
+      ],
       "StatusConflict": false,
       "Category": "Logging",
       "SfiPillar": "SecOps",
@@ -634,6 +848,7 @@
     {
       "Id": "MT.7001",
       "CanonicalId": "",
+      "ControlFamilyId": "",
       "CorrelatedIds": [
         "MT.7001"
       ],
@@ -651,6 +866,25 @@
       "SourceStatuses": {
         "ZeroTrust": "Skipped"
       },
+      "SourceObservations": [
+        {
+          "Id": "MT.7001",
+          "Source": "ZeroTrust",
+          "Status": "Skipped",
+          "Risk": "Medium",
+          "EngineVersion": "",
+          "Scope": "",
+          "Title": "Ensure Copilot agents are covered by DLP policies",
+          "Category": "Agent Governance",
+          "SfiPillar": "AI",
+          "ImplementationCost": "Medium",
+          "MinimumLicense": "Microsoft_365_Copilot",
+          "SkippedReason": "Entra_Premium_Internet_Access capability is not licensed.",
+          "Result": "",
+          "Impact": "Medium",
+          "Description": "Ungoverned agents can exfiltrate sensitive prompts."
+        }
+      ],
       "StatusConflict": false,
       "Category": "Agent Governance",
       "SfiPillar": "AI",
@@ -675,6 +909,7 @@
     {
       "Id": "SCUBA-AAD-2",
       "CanonicalId": "",
+      "ControlFamilyId": "",
       "CorrelatedIds": [
         "SCUBA-AAD-2"
       ],
@@ -692,6 +927,25 @@
       "SourceStatuses": {
         "CISA SCuBA": "Investigate"
       },
+      "SourceObservations": [
+        {
+          "Id": "SCUBA-AAD-2",
+          "Source": "CISA SCuBA",
+          "Status": "Investigate",
+          "Risk": "Medium",
+          "EngineVersion": "",
+          "Scope": "",
+          "Title": "Ensure admin consent workflow is enabled",
+          "Category": "AAD",
+          "SfiPillar": "CISA SCuBA",
+          "ImplementationCost": "",
+          "MinimumLicense": "",
+          "SkippedReason": "",
+          "Result": "Workflow enabled but no reviewers assigned.",
+          "Impact": "Medium",
+          "Description": "Without reviewers, consent requests stall or get bypassed."
+        }
+      ],
       "StatusConflict": false,
       "Category": "AAD",
       "SfiPillar": "CISA SCuBA",
@@ -716,6 +970,7 @@
     {
       "Id": "ORCA-101",
       "CanonicalId": "",
+      "ControlFamilyId": "",
       "CorrelatedIds": [
         "ORCA-101"
       ],
@@ -733,6 +988,25 @@
       "SourceStatuses": {
         "MDO / ORCA": "Passed"
       },
+      "SourceObservations": [
+        {
+          "Id": "ORCA-101",
+          "Source": "MDO / ORCA",
+          "Status": "Passed",
+          "Risk": "Medium",
+          "EngineVersion": "",
+          "Scope": "",
+          "Title": "Ensure DMARC records are published",
+          "Category": "Email Authentication",
+          "SfiPillar": "Defender for Office 365",
+          "ImplementationCost": "",
+          "MinimumLicense": "",
+          "SkippedReason": "",
+          "Result": "DMARC p=reject published for all accepted domains.",
+          "Impact": "Medium",
+          "Description": "DMARC prevents domain spoofing."
+        }
+      ],
       "StatusConflict": false,
       "Category": "Email Authentication",
       "SfiPillar": "Defender for Office 365",
@@ -757,6 +1031,7 @@
     {
       "Id": "ORCA-102",
       "CanonicalId": "",
+      "ControlFamilyId": "",
       "CorrelatedIds": [
         "ORCA-102"
       ],
@@ -774,6 +1049,25 @@
       "SourceStatuses": {
         "MDO / ORCA": "Failed"
       },
+      "SourceObservations": [
+        {
+          "Id": "ORCA-102",
+          "Source": "MDO / ORCA",
+          "Status": "Failed",
+          "Risk": "Medium",
+          "EngineVersion": "",
+          "Scope": "",
+          "Title": "Ensure Safe Links policies cover Teams",
+          "Category": "Safe Links",
+          "SfiPillar": "Defender for Office 365",
+          "ImplementationCost": "",
+          "MinimumLicense": "",
+          "SkippedReason": "",
+          "Result": "Teams protection disabled in the default policy.",
+          "Impact": "Medium",
+          "Description": "Malicious links in chat bypass scanning."
+        }
+      ],
       "StatusConflict": false,
       "Category": "Safe Links",
       "SfiPillar": "Defender for Office 365",
@@ -798,6 +1092,7 @@
     {
       "Id": "MT.8001",
       "CanonicalId": "",
+      "ControlFamilyId": "",
       "CorrelatedIds": [
         "MT.8001"
       ],
@@ -815,6 +1110,25 @@
       "SourceStatuses": {
         "ZeroTrust": "Skipped"
       },
+      "SourceObservations": [
+        {
+          "Id": "MT.8001",
+          "Source": "ZeroTrust",
+          "Status": "Skipped",
+          "Risk": "Medium",
+          "EngineVersion": "",
+          "Scope": "",
+          "Title": "Ensure SharePoint Online sharing is restricted externally",
+          "Category": "Sharing",
+          "SfiPillar": "Data",
+          "ImplementationCost": "Low",
+          "MinimumLicense": "",
+          "SkippedReason": "SharePointOnline module connection unavailable.",
+          "Result": "",
+          "Impact": "Medium",
+          "Description": "Open external sharing widens the data exfiltration surface."
+        }
+      ],
       "StatusConflict": false,
       "Category": "Sharing",
       "SfiPillar": "Data",
@@ -839,6 +1153,7 @@
     {
       "Id": "MT.9001",
       "CanonicalId": "",
+      "ControlFamilyId": "",
       "CorrelatedIds": [
         "MT.9001"
       ],
@@ -856,6 +1171,25 @@
       "SourceStatuses": {
         "ZeroTrust": "Error"
       },
+      "SourceObservations": [
+        {
+          "Id": "MT.9001",
+          "Source": "ZeroTrust",
+          "Status": "Error",
+          "Risk": "High",
+          "EngineVersion": "",
+          "Scope": "",
+          "Title": "Ensure risk detections are reviewed weekly",
+          "Category": "Monitoring",
+          "SfiPillar": "Identity",
+          "ImplementationCost": "Low",
+          "MinimumLicense": "",
+          "SkippedReason": "",
+          "Result": "Collector returned HTTP 500 while reading riskDetections.",
+          "Impact": "High",
+          "Description": "Unreviewed detections stall the incident response loop."
+        }
+      ],
       "StatusConflict": false,
       "Category": "Monitoring",
       "SfiPillar": "Identity",
@@ -880,6 +1214,7 @@
     {
       "Id": "SCUBA-MS.AAD.1.1v1",
       "CanonicalId": "TB-ID-LEGACY-AUTH",
+      "ControlFamilyId": "TB-ID-LEGACY-AUTH",
       "CorrelatedIds": [
         "SCUBA-MS.AAD.1.1v1"
       ],
@@ -897,6 +1232,25 @@
       "SourceStatuses": {
         "CISA SCuBA": "Passed"
       },
+      "SourceObservations": [
+        {
+          "Id": "SCUBA-MS.AAD.1.1v1",
+          "Source": "CISA SCuBA",
+          "Status": "Passed",
+          "Risk": "High",
+          "EngineVersion": "",
+          "Scope": "",
+          "Title": "Legacy authentication shall be blocked.",
+          "Category": "AAD",
+          "SfiPillar": "CISA SCuBA",
+          "ImplementationCost": "Low",
+          "MinimumLicense": "Entra ID P1",
+          "SkippedReason": "",
+          "Result": "Legacy authentication is blocked by policy.",
+          "Impact": "High",
+          "Description": "Legacy authentication shall be blocked."
+        }
+      ],
       "StatusConflict": false,
       "Category": "AAD",
       "SfiPillar": "CISA SCuBA",
@@ -921,6 +1275,7 @@
     {
       "Id": "SCUBA-MS.SECURITYSUITE.1.1v1",
       "CanonicalId": "TB-SECOPS-COMMON-ATTACHMENT-FILTER",
+      "ControlFamilyId": "",
       "CorrelatedIds": [
         "SCUBA-MS.SECURITYSUITE.1.1v1"
       ],
@@ -938,21 +1293,40 @@
       "SourceStatuses": {
         "CISA SCuBA": "Failed"
       },
+      "SourceObservations": [
+        {
+          "Id": "SCUBA-MS.SECURITYSUITE.1.1v1",
+          "Source": "CISA SCuBA",
+          "Status": "Failed",
+          "Risk": "High",
+          "EngineVersion": "",
+          "Scope": "",
+          "Title": "Email with executable attachment types must be blocked, including .exe, .cmd, and .vbe.",
+          "Category": "SECURITYSUITE",
+          "SfiPillar": "CISA SCuBA",
+          "ImplementationCost": "Low",
+          "MinimumLicense": "Exchange Online Protection (common attachments filter)",
+          "SkippedReason": "",
+          "Result": "Synthetic failure: The common attachments filter does not cover all required file types.",
+          "Impact": "High",
+          "Description": "Email with executable attachment types must be blocked, including .exe, .cmd, and .vbe."
+        }
+      ],
       "StatusConflict": false,
       "Category": "SECURITYSUITE",
       "SfiPillar": "CISA SCuBA",
-      "ImplementationCost": "Medium",
-      "MinimumLicense": "Microsoft 365 E3",
+      "ImplementationCost": "Low",
+      "MinimumLicense": "Exchange Online Protection (common attachments filter)",
       "RequiredRole": "Security Administrator / Sentinel Contributor",
       "AdminPortal": "Microsoft Defender XDR / Sentinel (security.microsoft.com)",
       "Status": "Failed",
       "Risk": "High",
-      "PriorityScore": 75,
-      "Title": "Safe Links protection shall be enabled for email and Teams.",
+      "PriorityScore": 80,
+      "Title": "Email with executable attachment types must be blocked, including .exe, .cmd, and .vbe.",
       "FrameworkRef": "CISA SCuBA M365 Baseline (SCUBA-MS.SECURITYSUITE.1.1v1)",
-      "Result": "Safe Links policy is not configured.",
+      "Result": "Synthetic failure: The common attachments filter does not cover all required file types.",
       "UserImpact": "Yüksek",
-      "Description": "Safe Links protection shall be enabled for email and Teams.",
+      "Description": "Email with executable attachment types must be blocked, including .exe, .cmd, and .vbe.",
       "SkippedReason": "",
       "ErrorRemedy": "",
       "Remediation": "1. Microsoft Defender portalı (security.microsoft.com) > E-posta ve iş birliği > Politikalar ve kurallar > Tehdit politikaları > Kötü amaçlı yazılımdan koruma yolunu açın. 2. İlgili politikada 'Yaygın ek filtresini etkinleştir' (Common Attachment Types Filter) seçeneğini açın, dosya uzantı listesini (.iso, .lnk, .one, .vbs, .js, .exe vb.) güncelleyin ve eylemi 'İletiyi karantinaya al' olarak ayarlayın. Kaynak: https://learn.microsoft.com/en-us/defender-office-365/anti-malware-policies-configure [En Az Ayrıcalıklı Rol: Security Administrator / Sentinel Contributor]",
@@ -962,6 +1336,7 @@
     {
       "Id": "ORCA-108",
       "CanonicalId": "TB-SECOPS-DKIM-ENABLED",
+      "ControlFamilyId": "",
       "CorrelatedIds": [
         "ORCA-108"
       ],
@@ -979,6 +1354,25 @@
       "SourceStatuses": {
         "MDO / ORCA": "Failed"
       },
+      "SourceObservations": [
+        {
+          "Id": "ORCA-108",
+          "Source": "MDO / ORCA",
+          "Status": "Failed",
+          "Risk": "Critical",
+          "EngineVersion": "",
+          "Scope": "",
+          "Title": "Anti-Phishing policy spoof intelligence enabled",
+          "Category": "Anti-Phishing",
+          "SfiPillar": "Defender for Office 365",
+          "ImplementationCost": "Low",
+          "MinimumLicense": "Exchange Online Protection (Included in M365)",
+          "SkippedReason": "",
+          "Result": "Enable spoof intelligence in default Anti-Phishing policy.",
+          "Impact": "Medium",
+          "Description": "Critical spoof protection check"
+        }
+      ],
       "StatusConflict": false,
       "Category": "Anti-Phishing",
       "SfiPillar": "Defender for Office 365",
@@ -1003,6 +1397,7 @@
     {
       "Id": "ORCA-120",
       "CanonicalId": "",
+      "ControlFamilyId": "",
       "CorrelatedIds": [
         "ORCA-120"
       ],
@@ -1020,6 +1415,25 @@
       "SourceStatuses": {
         "MDO / ORCA": "Passed"
       },
+      "SourceObservations": [
+        {
+          "Id": "ORCA-120",
+          "Source": "MDO / ORCA",
+          "Status": "Passed",
+          "Risk": "High",
+          "EngineVersion": "",
+          "Scope": "",
+          "Title": "Safe Attachments policy enabled",
+          "Category": "Safe Attachments",
+          "SfiPillar": "Defender for Office 365",
+          "ImplementationCost": "Medium",
+          "MinimumLicense": "Defender for Office 365 Plan 1",
+          "SkippedReason": "",
+          "Result": "Safe Attachments is enabled.",
+          "Impact": "Medium",
+          "Description": "High attachment protection check"
+        }
+      ],
       "StatusConflict": false,
       "Category": "Safe Attachments",
       "SfiPillar": "Defender for Office 365",
@@ -1043,7 +1457,8 @@
     },
     {
       "Id": "MT.1006",
-      "CanonicalId": "TB-ID-PHISH-RESISTANT-MFA-ADMINS",
+      "CanonicalId": "",
+      "ControlFamilyId": "TB-ID-PHISH-RESISTANT-MFA-ADMINS",
       "CorrelatedIds": [
         "MT.1006"
       ],
@@ -1061,6 +1476,25 @@
       "SourceStatuses": {
         "Maester": "Failed"
       },
+      "SourceObservations": [
+        {
+          "Id": "MT.1006",
+          "Source": "Maester",
+          "Status": "Failed",
+          "Risk": "High",
+          "EngineVersion": "",
+          "Scope": "",
+          "Title": "Require MFA for all users",
+          "Category": "Entra / M365 Baseline",
+          "SfiPillar": "Protect identities and secrets",
+          "ImplementationCost": "Low",
+          "MinimumLicense": "Entra ID Free",
+          "SkippedReason": "",
+          "Result": "No active CA policy covers all users.",
+          "Impact": "High",
+          "Description": "Ensure Conditional Access requires MFA for all users."
+        }
+      ],
       "StatusConflict": false,
       "Category": "Entra / M365 Baseline",
       "SfiPillar": "Protect identities and secrets",
@@ -1078,13 +1512,14 @@
       "Description": "Ensure Koşullu Erişim requires MFA for all users.",
       "SkippedReason": "",
       "ErrorRemedy": "",
-      "Remediation": "1. Entra yönetim merkezi > Koruma > Koşullu Erişim > Politikalar yolunda yeni politika oluşturun ve tüm ayrıcalıklı dizin rollerini (Global Administrator, Security Administrator, Exchange/SharePoint/Intune Administrator vb.) hedefleyin (break-glass hariç). 2. Erişim denetimi: Kimlik doğrulama gücü gerektir > 'Oltalamaya dayanıklı MFA' (FIDO2 güvenlik anahtarı, Windows Hello for Business veya CBA) seçin. 3. Önce tüm yöneticilere FIDO2/WHfB kaydını tamamlatıp Report-only doğrulamasından sonra zorunlu kılın. Kaynak: https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-strengths [En Az Ayrıcalıklı Rol: Conditional Access Administrator / Security Administrator]",
-      "RemediationTr": "1. Entra yönetim merkezi > Koruma > Koşullu Erişim > Politikalar yolunda yeni politika oluşturun ve tüm ayrıcalıklı dizin rollerini (Global Administrator, Security Administrator, Exchange/SharePoint/Intune Administrator vb.) hedefleyin (break-glass hariç). 2. Erişim denetimi: Kimlik doğrulama gücü gerektir > 'Oltalamaya dayanıklı MFA' (FIDO2 güvenlik anahtarı, Windows Hello for Business veya CBA) seçin. 3. Önce tüm yöneticilere FIDO2/WHfB kaydını tamamlatıp Report-only doğrulamasından sonra zorunlu kılın. Kaynak: https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-strengths [En Az Ayrıcalıklı Rol: Conditional Access Administrator / Security Administrator]",
+      "Remediation": "1. Microsoft Entra yönetim merkezi (entra.microsoft.com) üzerinden 'Ayrıcalıklı yönetici rolleri için kimlik avına dayanıklı MFA zorunlu kıl' yapılandırmasını denetleyin. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/denetim günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Conditional Access Administrator / Security Administrator]",
+      "RemediationTr": "1. Microsoft Entra yönetim merkezi (entra.microsoft.com) üzerinden 'Ayrıcalıklı yönetici rolleri için kimlik avına dayanıklı MFA zorunlu kıl' yapılandırmasını denetleyin. 2. Değişikliği önce Denetim (Report-only) kipinde pilot gruba uygulayıp oturum açma/denetim günlüklerini doğrulayın. 3. Etki analizi sonrası kademeli olarak Zorunlu (Enforce) durumuna geçin. [En Az Ayrıcalıklı Rol: Conditional Access Administrator / Security Administrator]",
       "TranslationReviewed": false
     },
     {
       "Id": "CIS.M365.1.1.1",
       "CanonicalId": "TB-ID-CLOUD-ONLY-ADMINS",
+      "ControlFamilyId": "TB-ID-CLOUD-ONLY-ADMINS",
       "CorrelatedIds": [
         "CIS.M365.1.1.1"
       ],
@@ -1102,6 +1537,25 @@
       "SourceStatuses": {
         "CIS M365": "Passed"
       },
+      "SourceObservations": [
+        {
+          "Id": "CIS.M365.1.1.1",
+          "Source": "CIS M365",
+          "Status": "Passed",
+          "Risk": "Medium",
+          "EngineVersion": "",
+          "Scope": "",
+          "Title": "Ensure Administrative accounts are cloud-only",
+          "Category": "Entra / M365 Baseline",
+          "SfiPillar": "Protect identities and secrets",
+          "ImplementationCost": "Low",
+          "MinimumLicense": "Microsoft 365 E3 / Business Basic+",
+          "SkippedReason": "",
+          "Result": "All Global Admins are cloud-only.",
+          "Impact": "Medium",
+          "Description": "Cloud-only admin accounts reduce hybrid blast radius."
+        }
+      ],
       "StatusConflict": false,
       "Category": "Entra / M365 Baseline",
       "SfiPillar": "Protect identities and secrets",

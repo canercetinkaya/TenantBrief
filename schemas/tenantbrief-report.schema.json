@@ -135,6 +135,7 @@
         "properties": {
           "Id": { "type": "string" },
           "CanonicalId": { "type": ["string", "null"] },
+          "ControlFamilyId": { "type": ["string", "null"], "description": "Group of related checks, not an equivalence or a shared status." },
           "CorrelatedIds": { "type": ["array", "null"], "items": { "type": "string" } },
           "Pillar": { "type": ["string", "null"] },
           "PrimaryPillar": { "type": ["string", "null"] },
@@ -144,6 +145,26 @@
           "Source": { "type": ["string", "null"] },
           "Sources": { "type": ["array", "null"], "items": { "type": "string" } },
           "SourceStatuses": { "type": ["object", "null"] },
+          "SourceObservations": {
+            "type": "array",
+            "description": "Individual source observations supporting the finding; the summary result is not a substitute for these observations.",
+            "items": {
+              "type": "object",
+              "required": ["Source", "Id", "Status"],
+              "properties": {
+                "Source": { "type": "string" },
+                "Id": { "type": "string" },
+                "Status": { "type": "string" },
+                "Title": { "type": ["string", "null"] },
+                "EngineVersion": { "type": ["string", "null"] },
+                "Risk": { "type": ["string", "null"] },
+                "Result": { "type": ["string", "null"] },
+                "Description": { "type": ["string", "null"] },
+                "SkippedReason": { "type": ["string", "null"] },
+                "Scope": { "type": ["string", "null"] }
+              }
+            }
+          },
           "StatusConflict": { "type": ["boolean", "null"] },
           "Category": { "type": ["string", "null"] },
           "SfiPillar": { "type": ["string", "null"] },

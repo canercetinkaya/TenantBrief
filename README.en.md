@@ -26,11 +26,11 @@
 
 | Enterprise Bottleneck | TenantBrief Approach |
 | :--- | :--- |
-| **Fragmented scanner tabs & duplicate triage** | Consolidates findings into **6 core security pillars** (`Identity`, `Devices`, `Network`, `Data`, `AI`, `SecOps`) with a **42-control crosswalk** preserving source provenance badges. |
+| **Fragmented scanner tabs & duplicate triage** | Consolidates findings into **6 core security pillars** (`Identity`, `Devices`, `Network`, `Data`, `AI`, `SecOps`) with a crosswalk that merges equivalent checks, keeps related checks separate, and retains each source’s evidence and status. |
 | **Misleading synthetic compliance percentages** | Excludes invented framework averages; scores only the benchmarks actually executed (`ZeroTrustAssessment`, `CIS M365 v7.0.0`, `CISA SCuBA`, `ORCA`, `EIDSCA`, `XSPM`, `EntraFalcon`) before deduplication. |
 | **Idle M365 E3/E5 & Copilot license waste** | Evaluates live `/subscribedSkus` and `/users` data across **32 SKUs** for **R1–R7 waste categories**, 10 overlap rules, and **L1–L4 Copilot readiness** (list-price baseline; reconcile with EA/CSP rates). |
 | **Repeated login prompt fatigue** | Supports zero-prompt certificate app authentication (`Initialize-TenantBriefApp` + `Connect-TenantBrief -UseAppAuth`) or interactive `-Profile Quick` (0–3 prompts) with zero tenant app registration. |
-| **Production safety & zero external telemetry** | **100% read-only**, zero external cloud/AI uploads, strict offline CSP (`default-src 'none'`), HTML-escaped JSON, light/dark report theme, and `-Anonymize` masking. |
+| **Production safety & zero external telemetry** | The assessment does not change tenant settings. Reports are generated locally. Azure Translator is off unless explicitly enabled with `-TranslatorKey`. Import ORCA JSON with `-InputOrcaJsonPath`; live ORCA and its upstream usage statistics require explicit `-RunLiveOrca`. See [SECURITY.md](SECURITY.md). |
 
 ---
 
@@ -38,20 +38,20 @@
 
 ### 0. One-Command Setup & Full Assessment (No `git` or `PowerShell 7` Required)
 
-On a fresh Windows 10/11 machine (from default Windows PowerShell 5.1 or PowerShell 7), run one command to install everything and launch a full tenant assessment — you can inspect [`setup.ps1`](setup.ps1) before running:
+On Windows 10/11 (Windows PowerShell 5.1 or PowerShell 7), run this command to install TenantBrief and optionally start a read-only tenant assessment — you can inspect [`setup.ps1`](setup.ps1) before running:
 
 ```powershell
 irm https://raw.githubusercontent.com/canercetinkaya/TenantBrief/master/setup.ps1 | iex
 ```
 
-This single command guides you through 5 automated steps:
+This command installs TenantBrief; starting an assessment is optional. Press Enter to finish setup only. Setup does not delete the old Documents/OneDrive copy or existing Graph module versions. The replacement is staged and checked before the previous local copy is moved to a retained backup.
 1. Installs **PowerShell 7 (`pwsh`)** via `winget` if missing,
-2. Installs/updates `TenantBrief` directly into `Documents\PowerShell\Modules\TenantBrief` **without requiring `git`**,
+2. Installs/updates `TenantBrief` directly into `%LOCALAPPDATA%\TenantBrief\Modules\TenantBrief` **without requiring `git`**,
 3. Runs an isolated PowerShell 7 session to install/align all prerequisites (`ZeroTrustAssessment`, pinned `Microsoft.Graph.Authentication`, `ExchangeOnlineManagement`, `ScubaGear + OPA`, `ORCA`, `Maester`, `Teams`, `SPO`) and verifies each step,
-4. With your confirmation, configures one-time App Auth (`Initialize-TenantBriefApp`) if not already present and connects via `Connect-TenantBrief -UseAppAuth`,
+4. If you opt in, connects to the displayed tenant with a saved App Auth profile, or asks for the exact tenant and confirmation before interactive sign-in. Setup never creates an Entra app; run `Initialize-TenantBriefApp` separately only if you need it,
 5. Runs a **Full Assessment** (`Invoke-TenantBriefAssessment -Framework All`) and generates the HTML/JSON reports.
 
-> Install only without running an assessment: `.\setup.ps1 -InstallOnly` · Run immediately without prompts: `.\setup.ps1 -RunAssessment -Language en`
+> Install only without running an assessment: `.\setup.ps1 -InstallOnly` · Run an assessment against an explicit tenant: `.\setup.ps1 -RunAssessment -Tenant contoso.onmicrosoft.com -Language en` (sign-in may still be required)
 
 ### 1. Interactive Quick Run (Zero Tenant App Registration)
 

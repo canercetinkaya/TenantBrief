@@ -1,4 +1,4 @@
-BeforeAll {
+﻿BeforeAll {
     $script:RepoRoot = Split-Path -Path $PSScriptRoot -Parent
     Import-Module (Join-Path $script:RepoRoot 'TenantBrief.psd1') -Force
 }
@@ -26,8 +26,8 @@ Describe 'Sprint 7 - Accessibility (S7.1), SVG Charts (S7.2), Trend Tab (S7.3), 
                 GeneratedAt = '2026-10-01T10:00:00Z'
                 Summary     = [PSCustomObject]@{ Total = 2; Passed = 0; Failed = 2 }
                 Findings    = @(
-                    [PSCustomObject]@{ Id = '21882'; CanonicalId = 'TB-ID-MFA-ALL-USERS'; Title = 'Require MFA'; Status = 'Failed'; Risk = 'High'; DomainPillar = 'Identity' },
-                    [PSCustomObject]@{ Id = '21860'; CanonicalId = ''; Title = 'Block legacy auth'; Status = 'Passed'; Risk = 'High'; DomainPillar = 'Identity' }
+                    [PSCustomObject]@{ Id = 'SCUBA-MS.AAD.3.2v2'; CanonicalId = 'TB-ID-MFA-ALL-USERS'; Title = 'Require MFA'; Status = 'Failed'; Risk = 'High'; DomainPillar = 'Identity' },
+                    [PSCustomObject]@{ Id = '21860'; CanonicalId = ''; Source = 'ZeroTrust'; Title = 'Block legacy auth'; Status = 'Passed'; Risk = 'High'; DomainPillar = 'Identity' }
                 )
             } | ConvertTo-Json -Depth 6 | Set-Content -Path $prevJson -Encoding UTF8
 
@@ -41,7 +41,7 @@ Describe 'Sprint 7 - Accessibility (S7.1), SVG Charts (S7.2), Trend Tab (S7.3), 
                 }
                 Tests = @(
                     [PSCustomObject]@{
-                        TestId = '21882'; TestTitle = 'Require MFA for all users'; TestStatus = 'Passed'; TestRisk = 'High'
+                        TestId = 'MT.1007'; TestTitle = 'Require MFA for all users'; TestStatus = 'Passed'; TestRisk = 'High'
                         TestPillar = 'Identity'; TestCategory = 'CA'; TestSfiPillar = 'Identity'
                         TestImplementationCost = 'Low'; TestMinimumLicense = 'P1'; TestImpact = 'Low'
                         TestResult = 'MFA enforced'; TestDescription = 'MFA policy active'; SkippedReason = ''
@@ -58,8 +58,10 @@ Describe 'Sprint 7 - Accessibility (S7.1), SVG Charts (S7.2), Trend Tab (S7.3), 
             $res = Invoke-TenantBriefAssessment -InputReportJson $currRaw -PreviousReportJson $prevJson -OutputPath $tmpDir -Language tr -Framework All -NoBrowser
             $rep = Get-Content -LiteralPath $res.JsonPath -Raw -Encoding UTF8 | ConvertFrom-Json
             $rep.Trend | Should -Not -BeNullOrEmpty
-            @($rep.Trend.Improved).Count | Should -BeGreaterOrEqual 1
-            @($rep.Trend.Regressed).Count | Should -BeGreaterOrEqual 1
+            @($rep.Trend.Improved).Count | Should -Be 1
+            $rep.Trend.Improved[0].Id | Should -Be 'MT.1007'
+            @($rep.Trend.Regressed).Count | Should -Be 1
+            $rep.Trend.Regressed[0].Id | Should -Be '21860'
 
             $execHtml = Get-Content -LiteralPath $res.ExecutiveSummaryPath -Raw -Encoding UTF8
             $execHtml | Should -Match '@page\s*\{\s*size:\s*A4'

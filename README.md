@@ -2,7 +2,7 @@
 
 # TenantBrief
 
-**Salt okunur, sıfır telemetrili Microsoft 365 & Azure CISO güvenlik duruşu ve lisans ROI raporu (`TR / EN`)**
+**Salt okunur, yerel rapor üreten Microsoft 365 & Azure CISO güvenlik duruşu ve lisans ROI raporu (`TR / EN`)**
 
 [![CI](https://github.com/canercetinkaya/TenantBrief/actions/workflows/ci.yml/badge.svg)](https://github.com/canercetinkaya/TenantBrief/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/canercetinkaya/TenantBrief?color=0ea5e9)](https://github.com/canercetinkaya/TenantBrief/releases)
@@ -28,11 +28,11 @@
 
 | Kurumsal Problem | TenantBrief Yaklaşımı |
 | --- | --- |
-| **Parçalı araç çıktıları ve mükerrer triyaj** | Tüm bulguları araç sekmelerine bölmek yerine **6 ana güvenlik sütununda** (`Identity`, `Devices`, `Network`, `Data`, `AI`, `SecOps`) toplar; **42 kontrollü crosswalk** ile çoklu kaynak etiketleri (`Sources`) ekler. |
+| **Parçalı araç çıktıları ve mükerrer triyaj** | Tüm bulguları araç sekmelerine bölmek yerine **6 ana güvenlik sütununda** (`Identity`, `Devices`, `Network`, `Data`, `AI`, `SecOps`) toplar; eşdeğer kontrolleri birleştirir, ilişkili kontrolleri ayrı tutar ve her kaynağın sonucunu ve kanıtını saklar. |
 | **Yapay uyumluluk yüzdeleri** | Şişirilmiş çerçeve ortalamaları üretmez; yalnızca gerçek test edilen standartların (`ZeroTrustAssessment`, `CIS M365 v7.0.0`, `CISA SCuBA`, `ORCA`, `EIDSCA`, `XSPM`, `EntraFalcon`) korelasyon öncesi doğrulanmış skorlarını hesaplar. |
 | **Atıl E3/E5/Copilot lisans maliyeti** | Canlı `/subscribedSkus` ve `/users` telemetrisiyle **32 SKU** üzerinde **R1–R7 lisans israfı**, 10 çakışma kuralı ve **L1–L4 Copilot hazırlık** analizi sunar. |
 | **Çoklu kimlik doğrulama yorgunluğu** | `Initialize-TenantBriefApp` + `Connect-TenantBrief -UseAppAuth` ile **0 (sıfır) pencere tam kapsam**, veya varsayılan `-Profile Quick` ile **0–3 pencere** hızlı başlangıç sağlar. |
-| **Veri gizliliği ve denetim güvenliği** | **%100 salt okunur**, sıfır telemetri, harici AI çağrısı yok, katı çevrimdışı CSP (`default-src 'none'`), HTML-escaped JSON, açık/koyu tema geçişli rapor ve `-Anonymize` maskeleme. |
+| **Veri gizliliği ve denetim güvenliği** | Değerlendirme kiracı ayarını değiştirmez; rapor yerelde üretilir. Azure Translator yalnızca açıkça `-TranslatorKey` verilirse çalışır. ORCA JSON dosyasını `-InputOrcaJsonPath` ile içe aktarın; canlı ORCA ve kaynak aracın kullanım istatistiği için açıkça `-RunLiveOrca` gerekir. Bkz. [SECURITY.md](SECURITY.md). |
 
 ---
 
@@ -46,14 +46,14 @@ Temiz bir Windows 10/11 makinede (standart Windows PowerShell 5.1 veya PowerShel
 irm https://raw.githubusercontent.com/canercetinkaya/TenantBrief/master/setup.ps1 | iex
 ```
 
-Bu tek komut 5 adımı sırasıyla ve otomatik yürütür:
+Bu komut kurulumu yapar; değerlendirmeyi başlatmak isteğe bağlıdır. Enter yalnızca kurulumu tamamlar. Kurulum eski Documents/OneDrive kopyasını ve mevcut Graph modülü sürümlerini silmez. Yeni kopya doğrulandıktan sonra eski yerel kurulum yedek olarak saklanır.
 1. **PowerShell 7 (`pwsh`)** yoksa `winget` ile otomatik kurar,
-2. **Git gerektirmeden** `TenantBrief` modülünü doğrudan `Documents\PowerShell\Modules\TenantBrief` altına kurar/günceller,
+2. **Git gerektirmeden** `TenantBrief` modülünü doğrudan `%LOCALAPPDATA%\TenantBrief\Modules\TenantBrief` altına kurar/günceller,
 3. İzole bir PowerShell 7 oturumunda tüm ön gereksinimleri (`ZeroTrustAssessment`, `Microsoft.Graph.Authentication`, `ExchangeOnlineManagement`, `ScubaGear + OPA`, `ORCA`, `Maester`, `Teams`, `SPO`) çakışmasız kurar ve adım adım doğrular,
-4. Onayınızla birlikte kayıtlı App Auth profili yoksa tek seferlik `Initialize-TenantBriefApp` kurulumunu yapar ve `Connect-TenantBrief -UseAppAuth` ile bağlanır,
+4. Değerlendirmeyi seçerseniz gösterilen kiracıya kayıtlı App Auth profiliyle bağlanır; profil yoksa etkileşimli oturumdan önce kiracı kimliğini ve onayınızı ister. Kurulum Entra uygulaması oluşturmaz; gerekirse `Initialize-TenantBriefApp` komutunu ayrıca çalıştırın,
 5. **Full Assessment** (`Invoke-TenantBriefAssessment -Framework All`) çalıştırarak HTML/JSON raporlarını üretir.
 
-> Yalnızca kurulum yapmak isterseniz: `.\setup.ps1 -InstallOnly` · Hiç soru sormadan doğrudan tam tarama başlatmak isterseniz: `.\setup.ps1 -RunAssessment`
+> Yalnızca kurulum yapmak isterseniz: `.\setup.ps1 -InstallOnly` · Belirli bir kiracıda değerlendirme: `.\setup.ps1 -RunAssessment -Tenant contoso.onmicrosoft.com` (oturum açmanız gerekebilir)
 
 ### 1. Sıfır Pencere, Tam %100 Otomasyon (Önerilen — Sertifika Tabanlı)
 
@@ -115,7 +115,7 @@ flowchart TB
     end
 
     subgraph Stage4["Aşama 4: Normalizasyon, Crosswalk ve Skorlama"]
-        Norm["42 Kontrollü Crosswalk + 6 Ana Sütun + PriorityScore (0-100)"]
+        Norm["Kanıtı Koruyan Kontrol Eşleme + 6 Ana Sütun + PriorityScore (0-100)"]
         ROI["Canlı Lisans ROI & R1-R7 İsraf (32 SKU) + Copilot Hazırlığı"]
         Score["Doğrulanmış Standart / Motor Skorları (Yapay Ortalama Yok)"]
     end
@@ -168,7 +168,7 @@ TenantBrief **varsayılan olarak yerel PowerShell modüllerinizi asla kurmaz, g�
 
 ## Güvenlik, Gizlilik ve Bakım
 
-- **Sertleştirilmiş Çevrimdışı Çıktılar:** Katı `Content-Security-Policy` (`default-src 'none'; connect-src 'none'`), HTML-escaped JSON yükleri, headless Chromium XSS CI kontrolleri ve `-Anonymize` maskeleme. İsteğe bağlı `-TranslatorKey` (`AZURE_TRANSLATOR_KEY`) varsayılan olarak kapalıdır; yalnızca açıkça anahtar verildiğinde UPN, GUID ve kiracı alan adları temizlendikten sonra önbellekte olmayan Türkçe metinler çevrilir. Ayrıntılar: [SECURITY.md](SECURITY.md).
+- **Sertleştirilmiş Çevrimdışı Çıktılar:** Katı `Content-Security-Policy` (`default-src 'none'; connect-src 'none'`), HTML-escaped JSON yükleri, headless Chromium XSS CI kontrolleri ve `-Anonymize` maskeleme. İsteğe bağlı `-TranslatorKey` varsayılan olarak kapalıdır; ortam değişkeni tek başına çeviriyi açmaz; yalnızca açıkça anahtar verildiğinde UPN, GUID ve kiracı alan adları temizlendikten sonra önbellekte olmayan Türkçe metinler çevrilir. Ayrıntılar: [SECURITY.md](SECURITY.md).
 - **Açık Kaynak Ekosistem Atıfları:** Microsoft `ZeroTrustAssessment`, CISA `ScubaGear`, Microsoft `ORCA`, `Maester` (`EIDSCA` / `CIS M365`), isteğe bağlı `EntraFalcon` ve Microsoft FastTrack araçları üzerine inşa edilmiştir. Tam atıflar: [NOTICE.md](NOTICE.md).
 - **Aylık Salt Okunur Yukarı Akış Sürüm Denetimi:** Sabitlenen sürümler `data/upstream-versions.json` içindedir (`Save-Module` + `%TEMP%` üzerinde izole `git worktree`, yerel modüllere dokunmaz):
   ```powershell

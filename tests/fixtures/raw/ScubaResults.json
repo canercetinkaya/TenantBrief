@@ -25,10 +25,10 @@
         "Controls": [
           {
             "Control ID": "MS.SECURITYSUITE.1.1v1",
-            "Requirement": "Safe Links protection shall be enabled for email and Teams.",
+            "Requirement": "Email with executable attachment types must be blocked, including .exe, .cmd, and .vbe.",
             "Result": "Fail",
             "Criticality": "Shall",
-            "Details": "Safe Links policy is not configured."
+            "Details": "Synthetic failure: The common attachments filter does not cover all required file types."
           }
         ]
       }
