@@ -66,7 +66,8 @@ function Import-TenantBriefScubaResults {
             default            { 'Investigate' }
         }
         $fullScubaId = if ($ctrl -like 'SCUBA-*') { $ctrl } else { "SCUBA-$ctrl" }
-        $scubaCost = if ($fullScubaId -match '^SCUBA-MS\.(AAD|DEFENDER)\.' -or $cat -match 'aad|securitysuite|defender') {
+        $catInv = ([string]$cat).ToLowerInvariant()
+        $scubaCost = if ($fullScubaId -match '^SCUBA-MS\.(AAD|DEFENDER)\.' -or $catInv -match 'aad|securitysuite|defender') {
             if ($req -match 'Conditional Access|phishing-resistant|MFA|PIM|Privileged|DLP|Safe Links|Safe Attachments') { 'Medium' } else { 'Low' }
         } else {
             'Low'
