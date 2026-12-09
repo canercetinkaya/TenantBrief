@@ -33,7 +33,7 @@ param(
     [string]$Branch = 'master',
 
     [Parameter()]
-    [string]$InstallPath = (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'PowerShell\Modules\TenantBrief'),
+    [string]$InstallPath = $(if ($env:LOCALAPPDATA) { Join-Path $env:LOCALAPPDATA 'TenantBrief\Modules\TenantBrief' } else { Join-Path $HOME '.local\share\TenantBrief\Modules\TenantBrief' }),
 
     [Parameter()]
     [ValidateSet('tr', 'en')]
@@ -121,11 +121,33 @@ if ($PSCmdlet.ShouldProcess($InstallPath, "Download and install TenantBrief ($Br
                 Remove-Item -LiteralPath $InstallPath -Recurse -Force
             }
             Move-Item -LiteralPath $innerDir.FullName -Destination $InstallPath -Force
-            Write-Information -MessageData "      OK: Installed to '$InstallPath'" -InformationAction Continue
+            Write-Information -MessageData "      OK: Installed to '$InstallPath' (local, outside OneDrive)" -InformationAction Continue
         } finally {
             if (Test-Path -LiteralPath $tmpRoot) {
                 Remove-Item -LiteralPath $tmpRoot -Recurse -Force -ErrorAction SilentlyContinue
             }
+        }
+    }
+
+    # Register local Modules root in User PSModulePath so Import-Module TenantBrief works from any directory without syncing to OneDrive
+    $localModRoot = Split-Path -Path $InstallPath -Parent
+    $userModPath = [Environment]::GetEnvironmentVariable('PSModulePath', 'User')
+    $parts = @($userModPath -split ';' | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+    if ($parts -notcontains $localModRoot) {
+        $newUserModPath = (@($localModRoot) + $parts) -join ';'
+        [Environment]::SetEnvironmentVariable('PSModulePath', $newUserModPath, 'User')
+        if (($env:PSModulePath -split ';') -notcontains $localModRoot) {
+            $env:PSModulePath = "$localModRoot;$env:PSModulePath"
+        }
+        Write-Information -MessageData "      OK: Added '$localModRoot' to User PSModulePath" -InformationAction Continue
+    }
+
+    # Clean legacy OneDrive/Documents copy of TenantBrief if it differs from local InstallPath
+    $legacyDocsMod = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'PowerShell\Modules\TenantBrief'
+    if ($legacyDocsMod -and ($legacyDocsMod -ne $InstallPath) -and (Test-Path -LiteralPath $legacyDocsMod)) {
+        if ($PSCmdlet.ShouldProcess($legacyDocsMod, 'Remove legacy TenantBrief copy from Documents/OneDrive')) {
+            Remove-Item -LiteralPath $legacyDocsMod -Recurse -Force -ErrorAction SilentlyContinue
+            Write-Information -MessageData "      OK: Removed legacy copy from '$legacyDocsMod'" -InformationAction Continue
         }
     }
 }

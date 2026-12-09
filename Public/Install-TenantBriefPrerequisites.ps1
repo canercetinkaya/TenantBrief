@@ -101,14 +101,18 @@ function Install-TenantBriefPrerequisites {
         }
     }
 
-    # 1. Core: ZeroTrustAssessment (>= 3.1.0) & ExchangeOnlineManagement (>= 3.11.0)
+    # 1. Core: ZeroTrustAssessment (>= 3.1.0)
     & $installOrUpdate 'ZeroTrustAssessment' '3.1.0' ''
-    & $installOrUpdate 'ExchangeOnlineManagement' '3.11.0' ''
 
-    # 2. Ensure the exact Microsoft.Graph.Authentication version pinned by ZeroTrustAssessment is installed
+    # 2. Ensure exact Microsoft.Graph.Authentication & ExchangeOnlineManagement versions pinned by ZeroTrustAssessment are installed
     $pinInfo = Get-TenantBriefPinnedGraphVersion
     if (-not [string]::IsNullOrWhiteSpace($pinInfo.RequiredGraphVersion)) {
         & $installOrUpdate 'Microsoft.Graph.Authentication' '' $pinInfo.RequiredGraphVersion
+    }
+    if (-not [string]::IsNullOrWhiteSpace($pinInfo.RequiredExoVersion)) {
+        & $installOrUpdate 'ExchangeOnlineManagement' '' $pinInfo.RequiredExoVersion
+    } else {
+        & $installOrUpdate 'ExchangeOnlineManagement' '3.5.0' ''
     }
 
     # 3. Full 5-stage optional engines (unless -CoreOnly)
@@ -172,21 +176,30 @@ function Install-TenantBriefPrerequisites {
         }
     }
 
-    # 4. Final Graph conflict cleanup AFTER all optional engines (e.g. Maester 3.0) finish installing dependencies
-    if ($CleanGraphConflicts -and -not [string]::IsNullOrWhiteSpace($pinInfo.RequiredGraphVersion)) {
-        $allGraph = @(Get-Module -ListAvailable -Name 'Microsoft.Graph.Authentication' -ErrorAction SilentlyContinue)
-        foreach ($gm in $allGraph) {
-            if ($gm.Version.ToString() -ne $pinInfo.RequiredGraphVersion -and $gm.ModuleBase -like "$($env:USERPROFILE)*") {
-                if ($PSCmdlet.ShouldProcess($gm.ModuleBase, "Remove conflicting Microsoft.Graph.Authentication v$($gm.Version) (keep pinned v$($pinInfo.RequiredGraphVersion))")) {
-                    try {
-                        Remove-Item -LiteralPath $gm.ModuleBase -Recurse -Force -ErrorAction Stop
-                        $actions.Add([PSCustomObject]@{ Component = "Microsoft.Graph.Authentication v$($gm.Version)"; Action = 'Removed'; Status = 'Cleaned'; Details = "Aligned to v$($pinInfo.RequiredGraphVersion)" })
-                    } catch {
-                        Write-Warning "[TenantBrief] Could not remove '$($gm.ModuleBase)' (close other PowerShell windows holding the DLL): $($_.Exception.Message)"
-                        $actions.Add([PSCustomObject]@{ Component = "Microsoft.Graph.Authentication v$($gm.Version)"; Action = 'Locked'; Status = 'Warning'; Details = $_.Exception.Message })
+    # 4. Final Graph & EXO conflict cleanup AFTER all optional engines (e.g. Maester 3.0) finish installing dependencies
+    $pinnedCleanupPairs = @()
+    if (-not [string]::IsNullOrWhiteSpace($pinInfo.RequiredGraphVersion)) {
+        $pinnedCleanupPairs += @{ Name = 'Microsoft.Graph.Authentication'; Pinned = $pinInfo.RequiredGraphVersion }
+    }
+    if (-not [string]::IsNullOrWhiteSpace($pinInfo.RequiredExoVersion)) {
+        $pinnedCleanupPairs += @{ Name = 'ExchangeOnlineManagement'; Pinned = $pinInfo.RequiredExoVersion }
+    }
+    if ($CleanGraphConflicts) {
+        foreach ($pair in $pinnedCleanupPairs) {
+            $allCopies = @(Get-Module -ListAvailable -Name $pair.Name -ErrorAction SilentlyContinue)
+            foreach ($gm in $allCopies) {
+                if ($gm.Version.ToString() -ne $pair.Pinned -and $gm.ModuleBase -like "$($env:USERPROFILE)*") {
+                    if ($PSCmdlet.ShouldProcess($gm.ModuleBase, "Remove conflicting $($pair.Name) v$($gm.Version) (keep pinned v$($pair.Pinned))")) {
+                        try {
+                            Remove-Item -LiteralPath $gm.ModuleBase -Recurse -Force -ErrorAction Stop
+                            $actions.Add([PSCustomObject]@{ Component = "$($pair.Name) v$($gm.Version)"; Action = 'Removed'; Status = 'Cleaned'; Details = "Aligned to v$($pair.Pinned)" })
+                        } catch {
+                            Write-Warning "[TenantBrief] Could not remove '$($gm.ModuleBase)' (close other PowerShell windows holding the DLL): $($_.Exception.Message)"
+                            $actions.Add([PSCustomObject]@{ Component = "$($pair.Name) v$($gm.Version)"; Action = 'Locked'; Status = 'Warning'; Details = $_.Exception.Message })
+                        }
+                    } else {
+                        $actions.Add([PSCustomObject]@{ Component = "$($pair.Name) v$($gm.Version)"; Action = 'WhatIf'; Status = 'Planned'; Details = "Would remove to align with v$($pair.Pinned)" })
                     }
-                } else {
-                    $actions.Add([PSCustomObject]@{ Component = "Microsoft.Graph.Authentication v$($gm.Version)"; Action = 'WhatIf'; Status = 'Planned'; Details = "Would remove to align with v$($pinInfo.RequiredGraphVersion)" })
                 }
             }
         }

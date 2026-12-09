@@ -11,6 +11,7 @@ function Get-TenantBriefPinnedGraphVersion {
         Sort-Object Version -Descending | Select-Object -First 1
 
     $reqGraph = ''
+    $reqExo = ''
     $reqSpo = ''
     $ztaVersion = if ($ztAvail) { [string]$ztAvail.Version } else { '' }
     $hasOutdatedZta = $false
@@ -22,10 +23,11 @@ function Get-TenantBriefPinnedGraphVersion {
         try {
             $ztManifest = Import-PowerShellDataFile -Path $ztAvail.Path -ErrorAction Stop
             if ($ztManifest.PrivateData -and $ztManifest.PrivateData.XPlatPowerShellRequiredModules) {
-                $gSpec = @($ztManifest.PrivateData.XPlatPowerShellRequiredModules) |
-                    Where-Object { $_ -and $_.ModuleName -eq 'Microsoft.Graph.Authentication' } |
-                    Select-Object -First 1
+                $xplat = @($ztManifest.PrivateData.XPlatPowerShellRequiredModules)
+                $gSpec = $xplat | Where-Object { $_ -and $_.ModuleName -eq 'Microsoft.Graph.Authentication' } | Select-Object -First 1
                 if ($gSpec -and $gSpec.RequiredVersion) { $reqGraph = [string]$gSpec.RequiredVersion }
+                $eSpec = $xplat | Where-Object { $_ -and $_.ModuleName -eq 'ExchangeOnlineManagement' } | Select-Object -First 1
+                if ($eSpec -and $eSpec.RequiredVersion) { $reqExo = [string]$eSpec.RequiredVersion }
             }
             if (-not $reqGraph -and $ztManifest.RequiredModules) {
                 foreach ($rm in @($ztManifest.RequiredModules)) {
@@ -84,6 +86,7 @@ function Get-TenantBriefPinnedGraphVersion {
         ZtaVersion             = $ztaVersion
         HasOutdatedZta         = $hasOutdatedZta
         RequiredGraphVersion   = $reqGraph
+        RequiredExoVersion     = $reqExo
         RequiredSpoVersion     = $reqSpo
         InstalledGraphVersions = $installedGraph
         LoadedGraphVersion     = $loadedGraph
@@ -95,13 +98,26 @@ function Get-TenantBriefPinnedGraphVersion {
 function Import-TenantBriefPinnedGraphModule {
     <#
     .SYNOPSIS
-    Pre-imports the exact Microsoft.Graph.Authentication version pinned by ZeroTrustAssessment before Connect-MgGraph auto-loads a newer version.
+    Pre-imports the exact Microsoft.Graph.Authentication and ExchangeOnlineManagement versions pinned by ZeroTrustAssessment before newer versions auto-load.
     #>
     [CmdletBinding()]
     [OutputType([PSCustomObject])]
     param()
 
     $info = Get-TenantBriefPinnedGraphVersion
+
+    # Pre-import pinned ExchangeOnlineManagement if not yet loaded to prevent RestApiClient assembly collision
+    if (-not [string]::IsNullOrWhiteSpace($info.RequiredExoVersion) -and -not (Get-Module -Name 'ExchangeOnlineManagement' -ErrorAction SilentlyContinue)) {
+        $hasPinnedExo = @(Get-Module -ListAvailable -Name 'ExchangeOnlineManagement' -ErrorAction SilentlyContinue | Where-Object { $_.Version.ToString() -eq $info.RequiredExoVersion }).Count -gt 0
+        if ($hasPinnedExo) {
+            Set-StrictMode -Off
+            try {
+                Import-Module -Name 'ExchangeOnlineManagement' -RequiredVersion $info.RequiredExoVersion -Global -ErrorAction SilentlyContinue -WarningAction SilentlyContinue 2>$null 3>$null | Out-Null
+            } finally {
+                Set-StrictMode -Version Latest
+            }
+        }
+    }
     if (-not [string]::IsNullOrWhiteSpace($info.LoadedGraphVersion)) {
         if ($info.HasLoadedConflict) {
             Write-Warning "[TenantBrief] Microsoft.Graph.Authentication v$($info.LoadedGraphVersion) is already loaded in this PowerShell session, but installed ZeroTrustAssessment v$($info.ZtaVersion) pins v$($info.RequiredGraphVersion). Run Install-TenantBriefPrerequisites and open a fresh PowerShell 7 window if Stage 1 fails."
