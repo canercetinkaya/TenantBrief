@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "verifiedDate": "2026-11-20",
+  "verifiedDate": "2026-12-09",
   "tools": [
     {
       "name": "ZeroTrustAssessment",
@@ -33,10 +33,10 @@
       "name": "Maester",
       "source": "PSGallery",
       "moduleName": "Maester",
-      "pinnedVersion": "2.3.0",
+      "pinnedVersion": "3.0.0",
       "status": "VERIFIED",
       "url": "https://www.powershellgallery.com/packages/Maester",
-      "notes": "Verified installed v2.3.0 (EIDSCA, CIS M365, MT.* checks)."
+      "notes": "Verified Maester 3.0.0 native engine (Maester.TestCatalog.json, no maester-tests folder; MT/EIDSCA/CIS M365 crosswalk verified)."
     },
     {
       "name": "EntraFalcon",

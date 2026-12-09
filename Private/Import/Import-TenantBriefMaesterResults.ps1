@@ -94,6 +94,12 @@
 
         $tRes = [string](Get-TenantBriefPropertyValue -Object $rd -Name 'TestResult')
         $skipR = [string](Get-TenantBriefPropertyValue -Object $rd -Name 'SkippedReason')
+        if (-not $skipR) {
+            $skipR = [string](Get-TenantBriefPropertyValue -Object $item -Name 'ReasonDetail')
+        }
+        if (-not $skipR -and $mappedStatus -eq 'Skipped') {
+            $skipR = [string](Get-TenantBriefPropertyValue -Object $item -Name 'ReasonCode')
+        }
         if ($isPesterSkip -and $skipR) {
             if ($skipR -match 'missing permission scope\s+([^\s"''\r\n]+)') {
                 $scopeClean = $Matches[1].Trim().TrimEnd('.', ',')

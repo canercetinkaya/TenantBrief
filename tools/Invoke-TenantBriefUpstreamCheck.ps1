@@ -184,12 +184,16 @@ function Invoke-UpstreamSandboxCheck {
 
         $maesterSaved = Join-Path $modDir 'Maester'
         if ((Test-Path -LiteralPath $maesterSaved) -and $cw) {
-            $mtText = (Get-ChildItem -Path $maesterSaved -Filter '*.ps1' -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object { Get-Content -LiteralPath $_.FullName -Raw -ErrorAction SilentlyContinue }) -join "`n"
+            $mtText = (Get-ChildItem -Path $maesterSaved -Include '*.ps1', '*.psm1', 'Maester.TestCatalog.json' -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object { Get-Content -LiteralPath $_.FullName -Raw -ErrorAction SilentlyContinue }) -join "`n"
             $missingMt = [System.Collections.Generic.List[string]]::new()
             foreach ($ctrl in @($cw.controls)) {
-                foreach ($m in @($ctrl.mappings)) {
-                    if ($m.engine -in @('Maester', 'CIS M365', 'EIDSCA') -and $m.id -and $mtText -notmatch [regex]::Escape([string]$m.id)) {
-                        $missingMt.Add([string]$m.id)
+                $idList = if ($ctrl.PSObject.Properties['ids']) { @($ctrl.ids) } else { @() }
+                foreach ($rawId in $idList) {
+                    $idStr = [string]$rawId
+                    # Skip dynamic runtime sub-IDs like MT.1024.<recId> (base MT.1024 is checked)
+                    if ($idStr -match '^MT\.1024\.') { continue }
+                    if ($idStr -match '^(MT\.|EIDSCA\.|CIS\.M365\.)' -and $mtText -notmatch [regex]::Escape($idStr)) {
+                        $missingMt.Add($idStr)
                     }
                 }
             }

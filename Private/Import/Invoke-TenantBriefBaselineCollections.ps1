@@ -347,9 +347,29 @@ function Invoke-TenantBriefBaselineCollections {
                 Import-Module Maester -Global -DisableNameChecking -WarningAction SilentlyContinue -ErrorAction Stop 6>$null 3>$null 2>$null | Out-Null
                 $maesterMod = Get-Module -Name 'Maester' | Select-Object -First 1
                 $maesterTestsPath = if ($maesterMod) { Join-Path $maesterMod.ModuleBase 'maester-tests' } else { $null }
-                if ($maesterTestsPath -and (Test-Path $maesterTestsPath)) {
-                    & $Log "[Stage 3b/5] Running Maester checks (EIDSCA, CIS, Maester & XSPM — reusing active Graph session)..."
-                    $mtRes = Invoke-Maester -Path $maesterTestsPath -ExcludeTag @('ORCA', 'CISA', 'AD', 'LongRunning', 'Preview') -SkipGraphConnect -NonInteractive -NoLogo -DisableTelemetry -SkipVersionCheck -Verbosity None -OutputJsonFile $maesterJsonPath -PassThru 6>$null 3>$null 2>$null
+                $maesterHasLegacyTests = [bool]($maesterTestsPath -and (Test-Path -LiteralPath $maesterTestsPath))
+                $maesterHasNativeCatalog = [bool]($maesterMod -and (
+                    (Test-Path -LiteralPath (Join-Path $maesterMod.ModuleBase 'Maester.TestCatalog.json')) -or
+                    ($maesterMod.Version -ge [version]'3.0.0')
+                ))
+                if ($maesterHasLegacyTests -or $maesterHasNativeCatalog) {
+                    $mtMode = if ($maesterHasNativeCatalog -and -not $maesterHasLegacyTests) { 'native 3.x engine' } else { 'legacy 2.x tests' }
+                    & $Log "[Stage 3b/5] Running Maester checks (EIDSCA, CIS, Maester & XSPM — $mtMode, reusing active Graph session)..."
+                    $mtParams = @{
+                        ExcludeTag       = @('ORCA', 'CISA', 'AD', 'LongRunning', 'Preview')
+                        SkipGraphConnect = $true
+                        NonInteractive   = $true
+                        NoLogo           = $true
+                        DisableTelemetry = $true
+                        SkipVersionCheck = $true
+                        Verbosity        = 'None'
+                        OutputJsonFile   = $maesterJsonPath
+                        PassThru         = $true
+                    }
+                    if ($maesterHasLegacyTests) {
+                        $mtParams['Path'] = $maesterTestsPath
+                    }
+                    $mtRes = Invoke-Maester @mtParams 6>$null 3>$null 2>$null
                     $mtItems = @(Import-TenantBriefMaesterResults -MaesterResult $mtRes -JsonPath $maesterJsonPath)
                     if ($mtItems.Count -gt 0) {
                         $collected += $mtItems
