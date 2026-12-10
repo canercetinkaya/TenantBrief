@@ -8,17 +8,18 @@
 [![Release](https://img.shields.io/github/v/release/canercetinkaya/TenantBrief?color=0ea5e9)](https://github.com/canercetinkaya/TenantBrief/releases)
 [![License: MIT](https://img.shields.io/badge/Lisans-MIT-22c55e.svg)](LICENSE)
 [![PowerShell](https://img.shields.io/badge/PowerShell-7.0%2B-38bdf8.svg)](https://learn.microsoft.com/powershell/)
-[![Pester](https://img.shields.io/badge/Pester-136%2F136%20PASS-16a34a.svg)](tests/)
 
-*`ZeroTrustAssessment`, `CISA ScubaGear 2.0`, `Microsoft ORCA`, `Maester` (`EIDSCA` / `CIS M365 v7.0.0` / `XSPM`) ve `EntraFalcon` (isteğe bağlı / optional) çıktılarının tamamını tek yerel çalıştırmada **6 ana güvenlik sütununda**, **doğrulanmış standart skorlarıyla**, **32 SKU R1–R7 lisans israfı denetimiyle** ve **Copilot hazırlık analiziyle** birleştirir — kiracıda tek bir ayar bile değiştirmeden.*
+*Eşdeğer değerlendirme kontrollerini bir araya getirir; her kaynağın sonucunu ve kanıtını HTML, JSON ve CSV çıktılarında ayrı saklar.*
 
+
+**[Sentetik kaynak kanıtı örneğini gör](demo/source-evidence-example.md)** · Kurulum ve tenant oturumu gerekmez. Aşağıdaki eski HTML örnekleri 2.1.1 görünümünü gösterir; 2.1.3 çalıştırma sonucu değildir. Yerelde görüntülemek için GitHub dosya ekranından **Download raw file** seçeneğini kullanın. Aşağıdaki tek komutlu kurulum `master` dalını izler; sabit kaynak sürümü için etiketli GitHub arşivini kullanın.
 <br/>
 
 [![TenantBrief — 20 Saniyelik HD Demo Videosu (Tarayıcıda İzlemek İçin Tıklayın)](assets/tenantbrief-demo-poster.jpg)](https://canercetinkaya.com/tr/blog/tenantbrief-m365-lisans-roi-uyumluluk-analizi/#demo-video)
 
 *▶ 20 saniyelik 1080p sesli demoyu indirmeden doğrudan tarayıcıda izlemek için yukarıdaki önizlemeye tıklayın (anonimleştirilmiş demo kiracısı).*
 
-[🇬🇧 English README](README.en.md) · [📖 Türkçe Mimari İnceleme](https://canercetinkaya.com/tr/blog/tenantbrief-m365-lisans-roi-uyumluluk-analizi/) · [🌐 English Architecture Essay](https://canercetinkaya.com/en/blog/tenantbrief-m365-lisans-roi-uyumluluk-analizi/) · [📊 Canlı Demo (TR)](demo/TenantBriefReport-TR.html) · [📊 Live Demo (EN)](demo/TenantBriefReport-EN.html) · [📄 CISO PDF Özeti (TR)](demo/TenantBrief-ExecutiveSummary-TR.html)
+[🇬🇧 English README](README.en.md) · [📖 Türkçe Mimari İnceleme](https://canercetinkaya.com/tr/blog/tenantbrief-m365-lisans-roi-uyumluluk-analizi/) · [🌐 English Architecture Essay](https://canercetinkaya.com/en/blog/tenantbrief-m365-lisans-roi-uyumluluk-analizi/) · [📊 Örnek HTML dosyası (TR, 2.1.1)](demo/TenantBriefReport-TR.html) · [📊 Sample HTML file (EN, 2.1.1)](demo/TenantBriefReport-EN.html) · [📄 CISO özet HTML dosyası (TR, 2.1.1)](demo/TenantBrief-ExecutiveSummary-TR.html)
 
 </div>
 
