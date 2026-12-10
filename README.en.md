@@ -12,11 +12,6 @@
 *Unifies `Microsoft ZeroTrustAssessment`, `CISA ScubaGear 2.0`, `Microsoft ORCA`, `Maester` (`EIDSCA` / `CIS M365 v7.0.0` / `XSPM`), and optional `EntraFalcon` exports in a single local run across **6 security pillars**, **verified benchmark scores** (no synthetic framework averages), **32-SKU R1–R7 license waste visibility**, and **Microsoft 365 Copilot readiness** — without modifying a single tenant setting.*
 
 
-<p align="center">
-  <a href="./demo/source-evidence-example.md"><img src="./assets/workbench/sample-en.svg" width="222" height="44" alt="Read a sample finding" /></a>
-  <a href="https://github.com/canercetinkaya/TenantBrief/releases/latest"><img src="./assets/workbench/release-en.svg" width="222" height="44" alt="Get the latest release" /></a>
-</p>
-
 **[Read a synthetic source-evidence example](demo/source-evidence-example.md)** · No tenant sign-in or installation. The older HTML files below illustrate the 2.1.1 layout; they are not a 2.1.3 run. Open the GitHub file view and choose **Download raw file** to view an HTML file locally. The one-command bootstrap below follows the moving `master` branch; use the tagged release archive when a fixed source snapshot is required.
 <br/>
 
