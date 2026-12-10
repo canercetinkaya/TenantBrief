@@ -9,7 +9,7 @@
 [![License: MIT](https://img.shields.io/badge/Lisans-MIT-22c55e.svg)](LICENSE)
 [![PowerShell](https://img.shields.io/badge/PowerShell-7.0%2B-38bdf8.svg)](https://learn.microsoft.com/powershell/)
 
-*Eşdeğer değerlendirme kontrollerini bir araya getirir; her kaynağın sonucunu ve kanıtını HTML, JSON ve CSV çıktılarında ayrı saklar.*
+*Eşdeğer değerlendirme kontrollerini bir araya getirir; her kaynağın sonucunu ve kanıtını HTML, JSON ve CSV çıktılarında ayrı saklar. EntraFalcon isteğe bağlıdır (`optional EntraFalcon`); bu örneğe dahil değildir.*
 
 
 **[Sentetik kaynak kanıtı örneğini gör](demo/source-evidence-example.md)** · Kurulum ve tenant oturumu gerekmez. Aşağıdaki eski HTML örnekleri 2.1.1 görünümünü gösterir; 2.1.3 çalıştırma sonucu değildir. Yerelde görüntülemek için GitHub dosya ekranından **Download raw file** seçeneğini kullanın. Aşağıdaki tek komutlu kurulum `master` dalını izler; sabit kaynak sürümü için etiketli GitHub arşivini kullanın.
@@ -39,9 +39,9 @@
 
 ## Hızlı Başlangıç
 
-### 0. Tek Komutla Kurulum ve Tam Değerlendirme (`git` ve `PowerShell 7` Gerektirmez)
+### 0. Tek Komutla Kurulum ve İsteğe Bağlı Değerlendirme (`git` ve `PowerShell 7` Gerektirmez)
 
-Temiz bir Windows 10/11 makinede (standart Windows PowerShell 5.1 veya PowerShell 7'den) tek satırla tüm kurulumu ve tam kiracı değerlendirmesini başlatabilirsiniz — [`setup.ps1`](setup.ps1) dosyasını çalıştırmadan önce inceleyebilirsiniz:
+Temiz bir Windows 10/11 makinede (standart Windows PowerShell 5.1 veya PowerShell 7'den) tek satırla kurulumu başlatabilirsiniz — [`setup.ps1`](setup.ps1) dosyasını çalıştırmadan önce inceleyebilirsiniz:
 
 ```powershell
 irm https://raw.githubusercontent.com/canercetinkaya/TenantBrief/master/setup.ps1 | iex
@@ -176,5 +176,4 @@ TenantBrief **varsayılan olarak yerel PowerShell modüllerinizi asla kurmaz, g�
   pwsh -NoProfile -File .\tools\Register-TenantBriefUpstreamCheck.ps1          # aylık kontrolü kur (-Unregister kaldırır)
   pwsh -NoProfile -File .\tools\Invoke-TenantBriefUpstreamCheck.ps1 -DryRun   # manuel kuru çalıştırma
   ```
-- **Kalite Kapıları:** `Invoke-Pester ./tests` (**136/136 PASS**), `PSScriptAnalyzer 1.25.0` CI sınırı (`<= 82`, `0 Error`), `PriorityScore` ağırlıkları (`data/scoring.json`), `tools/Measure-TenantBriefQuality.ps1` (`Q01–Q15`) ve JSON Schema v2.0.0 (`schemas/tenantbrief-report.schema.json`).
 - **Lisans ve Tasarım:** MIT ([LICENSE](LICENSE)) · Arayüz tasarım iyileştirmesi: [unslop](https://github.com/heydamir/unslop) — Damir Sokolovsky (CC BY 4.0) · Mimari notlar: [canercetinkaya.com](https://canercetinkaya.com/tr/blog/tenantbrief-m365-lisans-roi-uyumluluk-analizi)
