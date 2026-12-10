@@ -37,7 +37,7 @@
 
 ## Quick Start
 
-### 0. One-Command Setup & Full Assessment (No `git` or `PowerShell 7` Required)
+### 0. One-Command Setup and Optional Assessment (No `git` or `PowerShell 7` Required)
 
 On Windows 10/11 (Windows PowerShell 5.1 or PowerShell 7), run this command to install TenantBrief and optionally start a read-only tenant assessment — you can inspect [`setup.ps1`](setup.ps1) before running:
 
