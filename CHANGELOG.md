@@ -1,5 +1,11 @@
 # Changelog
 
+## [2.1.3] - 2026-12-09
+
+- Preserve source-specific verdicts and evidence when grouping equivalent controls. Keep related but different scopes separate.
+- Separate installation from optional assessment and Entra application registration. Verify and stage replacements before replacing the current local module; preserve older Graph module versions.
+- Protect emergency-access accounts from blanket eligibility recommendations. Make live ORCA collection explicit.
+
 All notable changes to **TenantBrief** are documented in this file.
 
 ## [2.1.2] - 2026-12-04
