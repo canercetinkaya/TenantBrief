@@ -12,6 +12,11 @@
 *Eşdeğer değerlendirme kontrollerini bir araya getirir; her kaynağın sonucunu ve kanıtını HTML, JSON ve CSV çıktılarında ayrı saklar. EntraFalcon isteğe bağlıdır (`optional EntraFalcon`); bu örneğe dahil değildir.*
 
 
+<p align="center">
+  <a href="./demo/source-evidence-example.md"><img src="./assets/workbench/sample-tr.svg" width="222" height="44" alt="Örnek bulguyu gör" /></a>
+  <a href="https://github.com/canercetinkaya/TenantBrief/releases/latest"><img src="./assets/workbench/release-tr.svg" width="222" height="44" alt="Son sürüme git" /></a>
+</p>
+
 **[Sentetik kaynak kanıtı örneğini gör](demo/source-evidence-example.md)** · Kurulum ve tenant oturumu gerekmez. Aşağıdaki eski HTML örnekleri 2.1.1 görünümünü gösterir; 2.1.3 çalıştırma sonucu değildir. Yerelde görüntülemek için GitHub dosya ekranından **Download raw file** seçeneğini kullanın. Aşağıdaki tek komutlu kurulum `master` dalını izler; sabit kaynak sürümü için etiketli GitHub arşivini kullanın.
 <br/>
 
