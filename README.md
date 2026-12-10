@@ -169,6 +169,8 @@ TenantBrief **varsayılan olarak yerel PowerShell modüllerinizi asla kurmaz, g�
 
 ## Güvenlik, Gizlilik ve Bakım
 
+- **Kalite kontrolleri:** Pester, PSScriptAnalyzer, [puanlama yapılandırması (`data/scoring.json`)](data/scoring.json), [rapor kalite ölçümü](tools/Measure-TenantBriefQuality.ps1) ve [rapor şeması](schemas/tenantbrief-report.schema.json). Son sonuçlar [Actions](https://github.com/canercetinkaya/TenantBrief/actions) sayfasındadır.
+
 - **Sertleştirilmiş Çevrimdışı Çıktılar:** Katı `Content-Security-Policy` (`default-src 'none'; connect-src 'none'`), HTML-escaped JSON yükleri, headless Chromium XSS CI kontrolleri ve `-Anonymize` maskeleme. İsteğe bağlı `-TranslatorKey` varsayılan olarak kapalıdır; ortam değişkeni tek başına çeviriyi açmaz; yalnızca açıkça anahtar verildiğinde UPN, GUID ve kiracı alan adları temizlendikten sonra önbellekte olmayan Türkçe metinler çevrilir. Ayrıntılar: [SECURITY.md](SECURITY.md).
 - **Açık Kaynak Ekosistem Atıfları:** Microsoft `ZeroTrustAssessment`, CISA `ScubaGear`, Microsoft `ORCA`, `Maester` (`EIDSCA` / `CIS M365`), isteğe bağlı `EntraFalcon` ve Microsoft FastTrack araçları üzerine inşa edilmiştir. Tam atıflar: [NOTICE.md](NOTICE.md).
 - **Aylık Salt Okunur Yukarı Akış Sürüm Denetimi:** Sabitlenen sürümler `data/upstream-versions.json` içindedir (`Save-Module` + `%TEMP%` üzerinde izole `git worktree`, yerel modüllere dokunmaz):
