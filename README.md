@@ -48,11 +48,20 @@ irm https://raw.githubusercontent.com/canercetinkaya/TenantBrief/master/setup.ps
 ```
 
 Bu komut kurulumu yapar; değerlendirmeyi başlatmak isteğe bağlıdır. Enter yalnızca kurulumu tamamlar. Kurulum eski Documents/OneDrive kopyasını ve mevcut Graph modülü sürümlerini silmez. Yeni kopya doğrulandıktan sonra eski yerel kurulum yedek olarak saklanır.
-1. **PowerShell 7 (`pwsh`)** yoksa `winget` ile otomatik kurar,
+1. **PowerShell 7 (`pwsh`)** yoksa `winget` ile otomatik kurar (hem klasik MSI hem de `WindowsApps` / MSIX paket yolunu otomatik algılar),
 2. **Git gerektirmeden** `TenantBrief` modülünü doğrudan `%LOCALAPPDATA%\TenantBrief\Modules\TenantBrief` altına kurar/günceller,
-3. İzole bir PowerShell 7 oturumunda tüm ön gereksinimleri (`ZeroTrustAssessment`, `Microsoft.Graph.Authentication`, `ExchangeOnlineManagement`, `ScubaGear + OPA`, `ORCA`, `Maester`, `Teams`, `SPO`) çakışmasız kurar ve adım adım doğrular,
+3. İzole bir PowerShell 7 oturumunda tüm ön gereksinimleri (`ZeroTrustAssessment`, sabit sürümlü `Microsoft.Graph.Authentication` + `Microsoft.Graph.Beta.Teams`, `ExchangeOnlineManagement`, `ScubaGear + OPA`, `ORCA`, `Maester`, `Teams`, `SPO`) çakışmasız kurar ve adım adım doğrular,
 4. Değerlendirmeyi seçerseniz gösterilen kiracıya kayıtlı App Auth profiliyle bağlanır; profil yoksa etkileşimli oturumdan önce kiracı kimliğini ve onayınızı ister. Kurulum Entra uygulaması oluşturmaz; gerekirse `Initialize-TenantBriefApp` komutunu ayrıca çalıştırın,
 5. **Full Assessment** (`Invoke-TenantBriefAssessment -Framework All`) çalıştırarak HTML/JSON raporlarını üretir.
+
+> **Önceki bir kurulumdan kalan Graph sürüm çakışması varsa (`v2.42.0` vs `v2.40.0`):**
+> Yeni bir **PowerShell 7 (`pwsh`)** penceresinde aşağıdaki 3 adımı sırayla çalıştırın:
+> ```powershell
+> Import-Module TenantBrief -Force
+> Install-TenantBriefPrerequisites -CleanGraphConflicts
+> Connect-TenantBrief -Tenant '<kiraci>.onmicrosoft.com'
+> Invoke-TenantBriefAssessment -OutputPath "$HOME\TenantBriefReport" -Language tr -Framework All
+> ```
 
 > Yalnızca kurulum yapmak isterseniz: `.\setup.ps1 -InstallOnly` · Belirli bir kiracıda değerlendirme: `.\setup.ps1 -RunAssessment -Tenant contoso.onmicrosoft.com` (oturum açmanız gerekebilir)
 

@@ -46,11 +46,20 @@ irm https://raw.githubusercontent.com/canercetinkaya/TenantBrief/master/setup.ps
 ```
 
 This command installs TenantBrief; starting an assessment is optional. Press Enter to finish setup only. Setup does not delete the old Documents/OneDrive copy or existing Graph module versions. The replacement is staged and checked before the previous local copy is moved to a retained backup.
-1. Installs **PowerShell 7 (`pwsh`)** via `winget` if missing,
+1. Installs **PowerShell 7 (`pwsh`)** via `winget` if missing (automatically detects both classic MSI and MSIX/`WindowsApps` installs),
 2. Installs/updates `TenantBrief` directly into `%LOCALAPPDATA%\TenantBrief\Modules\TenantBrief` **without requiring `git`**,
-3. Runs an isolated PowerShell 7 session to install/align all prerequisites (`ZeroTrustAssessment`, pinned `Microsoft.Graph.Authentication`, `ExchangeOnlineManagement`, `ScubaGear + OPA`, `ORCA`, `Maester`, `Teams`, `SPO`) and verifies each step,
+3. Runs an isolated PowerShell 7 session to install/align all prerequisites (`ZeroTrustAssessment`, pinned `Microsoft.Graph.Authentication` + `Microsoft.Graph.Beta.Teams`, `ExchangeOnlineManagement`, `ScubaGear + OPA`, `ORCA`, `Maester`, `Teams`, `SPO`) and verifies each step,
 4. If you opt in, connects to the displayed tenant with a saved App Auth profile, or asks for the exact tenant and confirmation before interactive sign-in. Setup never creates an Entra app; run `Initialize-TenantBriefApp` separately only if you need it,
 5. Runs a **Full Assessment** (`Invoke-TenantBriefAssessment -Framework All`) and generates the HTML/JSON reports.
+
+> **If an earlier setup left conflicting Graph module versions (`v2.42.0` vs `v2.40.0`):**
+> Open a **new PowerShell 7 (`pwsh`)** window and run:
+> ```powershell
+> Import-Module TenantBrief -Force
+> Install-TenantBriefPrerequisites -CleanGraphConflicts
+> Connect-TenantBrief -Tenant '<tenant>.onmicrosoft.com'
+> Invoke-TenantBriefAssessment -OutputPath "$HOME\TenantBriefReport" -Language en -Framework All
+> ```
 
 > Install only without running an assessment: `.\setup.ps1 -InstallOnly` · Run an assessment against an explicit tenant: `.\setup.ps1 -RunAssessment -Tenant contoso.onmicrosoft.com -Language en` (sign-in may still be required)
 
