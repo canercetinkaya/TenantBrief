@@ -96,16 +96,58 @@ Write-Information -MessageData '  TenantBrief - Guided Setup & Multi-Engine M365
 Write-Information -MessageData '  Read-only assessment | Local install (outside OneDrive) | Zero-git    ' -InformationAction Continue
 Write-Information -MessageData '========================================================================' -InformationAction Continue
 
-# [1/5] Ensure PowerShell 7 (pwsh) is available
+# [1/5] Ensure PowerShell 7 (pwsh) is available (supports classic MSI, MSIX/WindowsApps alias, and AppxPackage)
 Write-Information -MessageData '[Step 1/5] Checking PowerShell 7 (pwsh) runtime...' -InformationAction Continue
-$pwshCmd = Get-Command -Name 'pwsh' -ErrorAction SilentlyContinue
-$pwshPath = if ($pwshCmd) { $pwshCmd.Source } else { $null }
-if (-not $pwshPath) {
-    $defaultPwsh = Join-Path $env:ProgramFiles 'PowerShell\7\pwsh.exe'
-    if (Test-Path -LiteralPath $defaultPwsh) {
-        $pwshPath = $defaultPwsh
+
+$resolvePwshPath = {
+    # Refresh current process PATH from Machine + User environment so newly installed binaries resolve immediately
+    $machinePath = [Environment]::GetEnvironmentVariable('Path', 'Machine')
+    $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+    $combined = @($machinePath, $userPath, $env:PATH) -join ';'
+    $env:PATH = ($combined -split ';' | Where-Object { $_ } | Select-Object -Unique) -join ';'
+
+    $cmd = Get-Command -Name 'pwsh' -ErrorAction SilentlyContinue
+    if ($cmd -and $cmd.Source -and (Test-Path -LiteralPath $cmd.Source)) {
+        return $cmd.Source
     }
+
+    $candidates = @()
+    if ($env:ProgramFiles) {
+        $candidates += (Join-Path $env:ProgramFiles 'PowerShell\7\pwsh.exe')
+        $candidates += (Join-Path $env:ProgramFiles 'PowerShell\7-preview\pwsh.exe')
+    }
+    if ($env:LOCALAPPDATA) {
+        $candidates += (Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\pwsh.exe')
+    }
+
+    foreach ($cand in $candidates) {
+        if (Test-Path -LiteralPath $cand) {
+            return $cand
+        }
+    }
+
+    # Direct MSIX / Store package fallback (e.g. winget delivering PowerShell-7.7.x.msixbundle)
+    $appxCmd = Get-Command -Name 'Get-AppxPackage' -ErrorAction SilentlyContinue
+    if ($appxCmd) {
+        try {
+            $pkg = Get-AppxPackage -Name 'Microsoft.PowerShell*' -ErrorAction SilentlyContinue |
+                Sort-Object -Property Version -Descending |
+                Select-Object -First 1
+            if ($pkg -and $pkg.InstallLocation) {
+                $appxPwsh = Join-Path $pkg.InstallLocation 'pwsh.exe'
+                if (Test-Path -LiteralPath $appxPwsh) {
+                    return $appxPwsh
+                }
+            }
+        } catch {
+            # Ignore Appx query errors on restricted systems
+        }
+    }
+
+    return $null
 }
+
+$pwshPath = & $resolvePwshPath
 
 if (-not $pwshPath) {
     $winget = Get-Command -Name 'winget' -ErrorAction SilentlyContinue
@@ -115,12 +157,15 @@ if (-not $pwshPath) {
     if (& $shouldProceed 'Microsoft.PowerShell (PowerShell 7)' 'Install via winget') {
         Write-Information -MessageData '           PowerShell 7 not found. Installing automatically via winget...' -InformationAction Continue
         & winget install --id Microsoft.PowerShell -e --source winget --accept-package-agreements --accept-source-agreements
-        $defaultPwsh = Join-Path $env:ProgramFiles 'PowerShell\7\pwsh.exe'
-        if (Test-Path -LiteralPath $defaultPwsh) {
-            $pwshPath = $defaultPwsh
+        for ($attempt = 1; $attempt -le 3; $attempt++) {
+            $pwshPath = & $resolvePwshPath
+            if ($pwshPath) { break }
+            Start-Sleep -Seconds 2
+        }
+        if ($pwshPath) {
             Write-Information -MessageData "           OK: PowerShell 7 installed ($pwshPath)" -InformationAction Continue
         } else {
-            throw 'PowerShell 7 installation finished, but pwsh.exe is not in PATH yet. Close this window, open a NEW terminal, and re-run setup.ps1.'
+            throw 'PowerShell 7 installation finished, but pwsh.exe could not be located in Program Files, WindowsApps, or AppxPackage. Close this window, open a NEW terminal, and re-run setup.ps1.'
         }
     }
 } else {
