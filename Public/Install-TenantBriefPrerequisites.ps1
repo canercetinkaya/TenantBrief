@@ -117,16 +117,23 @@ function Install-TenantBriefPrerequisites {
 
     # 3. Full 5-stage optional engines (unless -CoreOnly)
     if (-not $CoreOnly) {
+        $graphBetaTeamsPin = if ($pinInfo.PSObject.Properties['RequiredGraphBetaTeamsVersion'] -and -not [string]::IsNullOrWhiteSpace($pinInfo.RequiredGraphBetaTeamsVersion)) {
+            [string]$pinInfo.RequiredGraphBetaTeamsVersion
+        } elseif (-not [string]::IsNullOrWhiteSpace($pinInfo.RequiredGraphVersion)) {
+            [string]$pinInfo.RequiredGraphVersion
+        } else {
+            ''
+        }
         $engineSpecs = @(
-            @{ Name = 'ScubaGear';                Min = '2.0.0' },
-            @{ Name = 'ORCA';                     Min = '2.8.1' },
-            @{ Name = 'Maester';                  Min = '3.0.0' },
-            @{ Name = 'powershell-yaml';          Min = '' },
-            @{ Name = 'MicrosoftTeams';           Min = '8.1.0' },
-            @{ Name = 'Microsoft.Graph.Beta.Teams'; Min = '' }
+            @{ Name = 'ScubaGear';                  Min = '2.0.0'; Req = '' },
+            @{ Name = 'ORCA';                       Min = '2.8.1'; Req = '' },
+            @{ Name = 'Maester';                    Min = '3.0.0'; Req = '' },
+            @{ Name = 'powershell-yaml';            Min = '';      Req = '' },
+            @{ Name = 'MicrosoftTeams';             Min = '8.1.0'; Req = '' },
+            @{ Name = 'Microsoft.Graph.Beta.Teams'; Min = '';      Req = $graphBetaTeamsPin }
         )
         foreach ($es in $engineSpecs) {
-            & $installOrUpdate $es.Name $es.Min ''
+            & $installOrUpdate $es.Name $es.Min $es.Req
         }
 
         # SharePoint Online module in WindowsPowerShell\Modules for PS7/WinPS5 compatibility
@@ -180,6 +187,11 @@ function Install-TenantBriefPrerequisites {
     $pinnedCleanupPairs = @()
     if (-not [string]::IsNullOrWhiteSpace($pinInfo.RequiredGraphVersion)) {
         $pinnedCleanupPairs += @{ Name = 'Microsoft.Graph.Authentication'; Pinned = $pinInfo.RequiredGraphVersion }
+    }
+    if ($pinInfo.PSObject.Properties['RequiredGraphBetaTeamsVersion'] -and -not [string]::IsNullOrWhiteSpace($pinInfo.RequiredGraphBetaTeamsVersion)) {
+        $pinnedCleanupPairs += @{ Name = 'Microsoft.Graph.Beta.Teams'; Pinned = $pinInfo.RequiredGraphBetaTeamsVersion }
+    } elseif (-not [string]::IsNullOrWhiteSpace($pinInfo.RequiredGraphVersion)) {
+        $pinnedCleanupPairs += @{ Name = 'Microsoft.Graph.Beta.Teams'; Pinned = $pinInfo.RequiredGraphVersion }
     }
     if (-not [string]::IsNullOrWhiteSpace($pinInfo.RequiredExoVersion)) {
         $pinnedCleanupPairs += @{ Name = 'ExchangeOnlineManagement'; Pinned = $pinInfo.RequiredExoVersion }

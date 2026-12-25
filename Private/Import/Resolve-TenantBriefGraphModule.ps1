@@ -11,6 +11,7 @@ function Get-TenantBriefPinnedGraphVersion {
         Sort-Object Version -Descending | Select-Object -First 1
 
     $reqGraph = ''
+    $reqGraphBetaTeams = ''
     $reqExo = ''
     $reqSpo = ''
     $ztaVersion = if ($ztAvail) { [string]$ztAvail.Version } else { '' }
@@ -26,6 +27,8 @@ function Get-TenantBriefPinnedGraphVersion {
                 $xplat = @($ztManifest.PrivateData.XPlatPowerShellRequiredModules)
                 $gSpec = $xplat | Where-Object { $_ -and $_.ModuleName -eq 'Microsoft.Graph.Authentication' } | Select-Object -First 1
                 if ($gSpec -and $gSpec.RequiredVersion) { $reqGraph = [string]$gSpec.RequiredVersion }
+                $gbtSpec = $xplat | Where-Object { $_ -and $_.ModuleName -eq 'Microsoft.Graph.Beta.Teams' } | Select-Object -First 1
+                if ($gbtSpec -and $gbtSpec.RequiredVersion) { $reqGraphBetaTeams = [string]$gbtSpec.RequiredVersion }
                 $eSpec = $xplat | Where-Object { $_ -and $_.ModuleName -eq 'ExchangeOnlineManagement' } | Select-Object -First 1
                 if ($eSpec -and $eSpec.RequiredVersion) { $reqExo = [string]$eSpec.RequiredVersion }
             }
@@ -83,15 +86,16 @@ function Get-TenantBriefPinnedGraphVersion {
     }
 
     return [PSCustomObject]@{
-        ZtaVersion             = $ztaVersion
-        HasOutdatedZta         = $hasOutdatedZta
-        RequiredGraphVersion   = $reqGraph
-        RequiredExoVersion     = $reqExo
-        RequiredSpoVersion     = $reqSpo
-        InstalledGraphVersions = $installedGraph
-        LoadedGraphVersion     = $loadedGraph
-        HasLoadedConflict      = $hasLoadedConflict
-        HasMultipleGraphCopies = ($installedGraph.Count -gt 1)
+        ZtaVersion                      = $ztaVersion
+        HasOutdatedZta                  = $hasOutdatedZta
+        RequiredGraphVersion            = $reqGraph
+        RequiredGraphBetaTeamsVersion   = $reqGraphBetaTeams
+        RequiredExoVersion              = $reqExo
+        RequiredSpoVersion              = $reqSpo
+        InstalledGraphVersions          = $installedGraph
+        LoadedGraphVersion              = $loadedGraph
+        HasLoadedConflict               = $hasLoadedConflict
+        HasMultipleGraphCopies          = ($installedGraph.Count -gt 1)
     }
 }
 
